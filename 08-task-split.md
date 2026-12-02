@@ -40,6 +40,32 @@ Shikhar starts first. Your publish, copy and gate screens depend on his contract
 | X API bearer token (`X_BEARER_TOKEN`) | Shikhar | Real posts in `/api/desk` and `Feed` (until then the feed shows labelled sample posts) |
 | Live app URL | You | Submission, outreach, X post |
 
+## Progress: app side (updated 2026-12-03)
+
+Done and on `main`. "You" in the tables above is Ayush.
+
+| Area | Done | Files |
+|---|---|---|
+| Wallet and identity | Injected wallet connect on `bsc` (no QR), switch-network button, own Agent ID check via `balanceOf`, badge, gate around publish/copy | `src/lib/agentId.ts`, `ConnectButton`, `AgentIdBadge`, `AgentIdGate` |
+| Prices | `/api/prices` from GeckoTerminal (`bsc`), last-good fallback marked stale, `TickerChip` with sample/stale/missing states | `src/lib/prices.ts`, `src/app/api/prices/route.ts`, `TickerChip` |
+| Feed | `/api/desk` (X only, accounts you follow or cashtag search), `SourcePicker`, `Feed` with loading/error/empty states. Labelled sample posts until `X_BEARER_TOKEN` is set | `src/lib/social.ts`, `src/app/api/desk/route.ts`, `SourcePicker`, `Feed` |
+| Basket building | Whole-percent weights, min 1%, always exactly 100%, max 10 stocks, `toBps()` for the contract | `src/lib/basket.ts`, `BasketRail` |
+| Agent | `/api/draft-basket` (`claude-sonnet-5-5`, structured output, allow-list + cited-post + weight checks, one retry, per-IP limit). Rule-based "sample draft" until `ANTHROPIC_API_KEY` is set | `src/lib/draft.ts`, `src/app/api/draft-basket/route.ts`, `DraftButton`, `DraftPanel` |
+| Desk | `/desk` puts it together: feed, basket rail, agent draft, gated publish button | `src/components/Desk.tsx` |
+
+### For Shikhar (where your work plugs in)
+
+| Your piece | Where it goes | What the app expects |
+|---|---|---|
+| bStocks addresses | `src/lib/bstocks.ts`, set `address` on each entry (add or remove entries as needed) | `{ ticker, name, address, decimals }`. Once `address` is set, prices go live with no other change. The draft allow-list reads the same list |
+| Price source | `src/lib/prices.ts` | Currently GeckoTerminal by token address. Change it only if bStocks have no DEX pools there |
+| Contract address and ABI | `src/lib/chain.ts`, `BASKETS_ADDRESS` (env `NEXT_PUBLIC_BASKETS_ADDRESS`), add the `AgentBaskets` ABI | `publish(address[] tokens, uint16[] weightsBps, string note)`: the app sends `toBps(items)` (sum 10,000) and a note of at most 280 bytes |
+| `X_BEARER_TOKEN` | `.env.local` (never commit) | Needs `tweets/search/recent` |
+
+### Still to do (app side)
+
+`PublishButton`, `CopyButton`, `ConfirmModal`, `TxStatus` (need the contract), `/basket/[id]`, `/explore`, `/me` (need `/api/baskets`), `/about`, `BasketBuy` (needs the buy route), Vercel deploy, demo video.
+
 ## UI inventory (yours)
 
 **Pages:** `/` landing, `/desk` main app, `/explore` published baskets, `/basket/[id]` single basket, `/me` your Agent ID and baskets, `/about` Agent ID usage and owner-permissions statement.

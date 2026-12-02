@@ -59,4 +59,6 @@ Open http://localhost:3000.
 
 ## Status
 
-Planning done, Next.js app scaffolded. Contract, feed, agent and UI are not built yet. See `08-task-split.md` for the work split.
+App side: wallet connect and Agent ID gate, X feed, bStocks prices, basket rail and agent drafting are built (see the Progress section in `08-task-split.md`). Not built yet: the `AgentBaskets` contract, publish/copy, explore and basket pages, and the buy flow. bStocks addresses are placeholders until verified.
+
+Env (`.env.local`, never committed): `X_BEARER_TOKEN`, `ANTHROPIC_API_KEY`, `NEXT_PUBLIC_BASKETS_ADDRESS`. Without the first two the app shows clearly labelled sample posts and sample drafts.
