@@ -14,6 +14,7 @@ import { BasketRail } from "@/components/BasketRail";
 import { ConnectButton } from "@/components/ConnectButton";
 import { DraftButton } from "@/components/DraftButton";
 import { DraftPanel } from "@/components/DraftPanel";
+import { PublishButton } from "@/components/PublishButton";
 import { Feed, FeedSkeleton } from "@/components/Feed";
 import { Logo } from "@/components/Logo";
 import { RiskNotice } from "@/components/RiskNotice";
@@ -53,6 +54,7 @@ function DeskBody({ placeholder = false }: { placeholder?: boolean }) {
   );
   const [basket, setBasket] = useState<BasketItem[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [note, setNote] = useState("");
   const loaded = !placeholder;
 
   useEffect(() => {
@@ -138,6 +140,7 @@ function DeskBody({ placeholder = false }: { placeholder?: boolean }) {
               quotes={quotes}
               onUse={(items) => {
                 setBasket(items);
+                setNote(draft.source === "agent" ? draft.note : "");
                 setDraft(null);
               }}
               onDiscard={() => setDraft(null)}
@@ -147,9 +150,7 @@ function DeskBody({ placeholder = false }: { placeholder?: boolean }) {
           )}
           <BasketRail items={basket} quotes={quotes} onChange={setBasket} />
           <AgentIdGate action="publish baskets">
-            <button disabled className="w-full rounded-full bg-[#F0B90B] px-5 py-3 text-sm font-semibold text-[#17171a] opacity-60">
-              Publish under my Agent ID (contract not deployed yet)
-            </button>
+            <PublishButton items={basket} note={note} onNote={setNote} />
           </AgentIdGate>
         </aside>
       </main>
