@@ -6,7 +6,6 @@ This is the running record of what we decided for the BNB Agent ID Hackathon. Ru
 
 1. **Award to target: Agent Application Innovation Award** (judged, 29,000 USDC). BNB has no tracks, only two awards, and a project can win only one. The 30 Agent ID wallets that award requires also count toward the Pioneer ranking.
 2. **Social source: X only.** Farcaster is not needed for BNB (the hackathon doesn't ask for it). The X feed already exists in the Stock Reels Desk. It needs an **X API token (paid)**.
-3. **Base first.** Stock Reels on Base is due **Dec 5**; BNB is due **Dec 9, 08:00 UTC**. Don't start BNB work until the Base demo is recorded, unless the bStocks check fails fast (then BNB is dropped).
 
 ## One-line idea
 
@@ -34,7 +33,7 @@ This is the running record of what we decided for the BNB Agent ID Hackathon. Ru
 - **Ownerless contract:** no admin, no fees, no pause, no custody. Verified and open source on BscScan.
 
 **Optional, only if the core is done**
-- Sealed baskets via commit-reveal (see `05-witness-encryption-praxis.md`).
+- Sealed baskets via commit-reveal (hash onchain now, reveal later).
 - The draft step exposed as an Agent OS skill or MCP tool.
 
 **Deliberately left out (rule risks)**
@@ -71,22 +70,11 @@ This is the running record of what we decided for the BNB Agent ID Hackathon. Ru
 - **Name display:** don't show or search `name.ai` for other people's baskets. Show a truncated address, and show a user only their own Agent ID. This keeps us clear of the "no looking up wallets by name" rule.
 - **Agent ID depth (30% of the score):** a gate alone may score modestly. Make Agent ID the author identity on every published basket, have the user's own agent draft the basket, and state clearly in the submission how Agent ID drives the product.
 
-## Base vs BNB at a glance
-
-| Base: Stocks Maxxing (closes Dec 5) | BNB: Agent ID Hackathon (closes Dec 9, 08:00 UTC) |
-|---|---|
-| **Entries:** two from one codebase: Stock Reels in Meme and Community, the agent-drafted basket in Agentic Stock Finance (described as an extension). | **Entries:** one project only, the agentic basket builder with Agent ID built in. |
-| **Identity:** nearest equivalent is the ERC-8004 agent identity (registry address on Base not verified). | **Identity:** the basket contract is gated by Agent ID. |
-| **Shared code:** one Desk UI behind a chain setting, plus one `/api/draft-basket`. | **Shared code:** same Desk and endpoint, with a BNB Chain setting. |
-| **Partner:** Bankr is on all three tracks; ask what integration they'd count. | **Partner:** none; Agent OS, MCP and Agentic Wallet skills are optional extras. |
-| **Competitor:** MAXXAGENT (baskets, agent, one-click buy, index registry, Farcaster mini app). We lead with social feeds as input, Copy basket and shareable links. | **Wins on:** Pioneer counts Agent ID wallets using the contract; Innovation needs 30 wallets and a live product. |
-| **Risk:** real Neynar key, a real $1 basket buy, demo video, X post tagging @buildonbase still missing. | **Risk:** bStocks may not be swappable; you must claim your own Agent ID. |
 
 ## Open to-do (you)
 
 - [ ] Claim an Agent ID in the Binance App (Wallet > homepage banner > Agent ID).
 - [ ] Provide: X API token, a BSC wallet with a little BNB for gas, a BscScan API key.
-- [ ] Finish and submit the Base entry first (Neynar key, real $1 buy, demo, X post).
 
 ## Open to-do (build, in order)
 

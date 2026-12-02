@@ -168,7 +168,7 @@ Secrets (server env only): `X_BEARER_TOKEN`, `ANTHROPIC_API_KEY`, `BSC_RPC_URL`.
 |---|---|---|
 | `basket.ts`, share/OG route, `Feed`, `Reveal`/styling pieces | `wagmi.ts` (bsc), `social.ts` (X only), `BasketBuy.tsx` (BSC USDC has 18 decimals), `quotes.ts`/`velora.ts` (network 56), `market.ts` (bStocks list) | `chain.ts`, `AgentIdGate`, `PublishButton`, `CopyButton`, `draft.ts`, the contract |
 
-Do **not** import Base-only code (Builder Code attribution, Coinbase token list, Farcaster manifest). Prefer copying into the new app over a shared `chain` config, so nothing can break the Base submission (due Dec 5).
+Copy the files into this repo and adapt them; drop anything tied to another chain.
 
 ## 8. Agent ID depth (30% of the score)
 
@@ -214,7 +214,6 @@ Order of priority if time runs short: contract live and verified (starts the dat
 - **bStocks swap-ability** is the main unknown (phase 0).
 - **30 Agent ID wallets** cannot be guaranteed. Start outreach on day 1 and never use fake accounts.
 - **X API is paid**; confirm the token works before building the feed.
-- **Base deadline (Dec 5)** competes for time. Per `06-decisions-and-features.md`, finish Base first, unless the bStocks check fails fast.
 - LLM output must never be trusted: validate against the allow-list and weight rules on the server and again in the contract.
 - Gas on BSC is cheap, but `publish` with 10 tokens plus a note is the heaviest call; cap sizes to keep it under a few cents.
 

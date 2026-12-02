@@ -1,6 +1,6 @@
 # bStocks: do stocks exist on BNB Chain? (research)
 
-Short answer: **yes.** Binance has its own tokenized-stock product on BNB Chain called **bStocks**. This is the BNB-side equivalent of the Coinbase tokenized stocks we use in Stock Reels on Base.
+Short answer: **yes.** Binance has its own tokenized-stock product on BNB Chain called **bStocks**. These are the tokenized stocks our app will use.
 
 Checked 2026-12-01 through web search. I did **not** verify contract addresses or run any on-chain call, so everything marked "verify" is still open.
 
@@ -19,7 +19,7 @@ Checked 2026-12-01 through web search. I did **not** verify contract addresses o
 1. **Token contract addresses** for bStocks on BNB Chain (BscScan, plus Binance's bStocks docs). Confirm against official pages, not a news site.
 2. **Can a normal wallet swap them on a DEX?** The "transfer restrictions" line may mean a whitelist: only eligible, KYC'd wallets can hold or move them. If a PancakeSwap or aggregator swap reverts, the "buy from a feed" flow does not work onchain, and the app would have to hand off to Binance (Convert or Spot) instead.
 3. **Is there a liquid on-chain pool or aggregator route** on BNB Chain for the big names (NVDA, TSLA, AAPL)? Velora (ParaSwap) supports BNB Chain (network 56), but that doesn't mean these tokens have routes.
-4. **Who is eligible?** Likely region-limited like the Coinbase tokens. Does a user need a Binance account and verification to hold them?
+4. **Who is eligible?** Likely region-limited. Does a user need a Binance account and verification to hold them?
 5. **Price source:** is there a Chainlink or other oracle feed for bStocks on BNB Chain, or do we use DEX prices again?
 
 ## Sources

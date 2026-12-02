@@ -44,13 +44,9 @@ Next.js (App Router, TypeScript, Tailwind), wagmi and viem on BNB Smart Chain, F
 | `01-announcement.md` | The official announcement: dates, rewards, judging, safety red lines, developer links |
 | `02-bstocks-research.md` | Binance's tokenized stocks (bStocks) on BNB Chain, what's known and what is still unverified |
 | `03-project-plan.md` | The idea, design, reuse map, red-line checklist, timeline |
-| `04-base-alignment.md` | How the Base Stocks Maxxing submission and this one can share one codebase |
-| `05-witness-encryption-praxis.md` | Praxis witness encryption: what it is, why it can't ship now, honest alternatives |
 | `06-decisions-and-features.md` | Decisions, feature list, conditions check, to-dos |
 | `07-nextjs-architecture.md` | Build blueprint: stack, contract, repo layout, flows, API, phases |
 | `08-task-split.md` | Who builds what: Shikhar (Agent ID and BNB) vs the app, UI and agent work |
-
-Related: the Base version of this idea is `../stock-reels`.
 
 ## Run locally
 

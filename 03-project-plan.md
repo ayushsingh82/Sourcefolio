@@ -53,15 +53,14 @@ bStocks may have **transfer restrictions**. Three possible outcomes, in order of
 
 | Piece | Status | Change needed |
 |---|---|---|
-| Desk UI (feed, chips, basket rail, copy basket) | done | Swap Base for BNB Chain (`bsc`) in wagmi; new token list |
+| Desk UI (feed, chips, basket rail, copy basket) | done | Set chain to BNB Chain (`bsc`) in wagmi; new token list |
 | Basket allocation (`basket.ts`) | done | none |
 | Farcaster and X sources (`social.ts`) | done, untested with real keys | needs `NEYNAR_API_KEY` and `X_BEARER_TOKEN` |
 | Share links and preview image | done | point at bStock tickers |
-| Basket buy (`BasketBuy.tsx`) | done for Base | chain, USDC address (BSC USDC has 18 decimals), router |
-| Token list and prices | Coinbase API and GeckoTerminal | replace with bStocks list; GeckoTerminal supports `bsc` |
-| Builder Code attribution | Base only | drop on BNB |
+| Basket buy (`BasketBuy.tsx`) | done (other chain) | chain, USDC address (BSC USDC has 18 decimals), router |
+| Token list and prices | other sources | replace with bStocks list; GeckoTerminal supports `bsc` |
 
-Suggested structure: either a `chain` config in the same repo, or a copy in a new app folder. A config is cleaner and keeps one codebase for both hackathons, but only if it does not risk the Base submission, which is due **Dec 5**.
+Suggested structure: copy the needed files into this repo and adapt them.
 
 ## Red-line checklist (any miss disqualifies)
 
@@ -78,7 +77,7 @@ Suggested structure: either a `chain` config in the same repo, or a copy in a ne
 ## Eligibility traps
 
 - **Innovation Award needs a live product and at least 30 distinct Agent ID addresses interacting** during the submission window. That means finding 30 real holders by Dec 9. Agent ID can only be claimed in the Binance App by the person themselves, so we cannot create holders. Plan for outreach (X, Telegram, the hackathon community) from day 1.
-- **Existing projects only count data from the submission period.** Our Base deploy doesn't count, so the BNB contract must be live early.
+- **Existing projects only count data from the submission period.** The contract must be live early so activity counts.
 - Pioneer ranking counts only the submitted contract addresses, and interacting wallets must hold an Agent ID.
 - Do not farm interactions with fake accounts. Abnormal volume or mass registration is a disqualification.
 - **We have no Agent ID yet.** You must claim one in the Binance App (Wallet > banner > Agent ID) to test the gate. This is a step only you can do.
@@ -90,17 +89,16 @@ Suggested structure: either a `chain` config in the same repo, or a copy in a ne
 | Dec 1 | Verify bStocks: addresses, swap-ability, transfer restrictions (see research doc). Claim your Agent ID. Decide the route. |
 | Dec 2 | Write and test `AgentBaskets` on BSC testnet. Deploy to mainnet and verify on BscScan by end of day so the data window is running. |
 | Dec 3-4 | Port the Desk: BNB Chain config, bStocks list, buy flow, Agent ID gate in the UI (show "Claim your Agent ID" when none). |
-| Dec 5 | **Stock Reels (Base) submission deadline.** Finish and submit that one first. Do not let this slip. |
 | Dec 6-7 | Agent drafting step, then real-user outreach to reach 30 Agent ID wallets. |
 | Dec 8 | Demo video, risk warnings, README, X post with `#BinanceWalletHackathon #AgenticWallet`. |
 | Dec 9 (before 08:00 UTC) | Submit: name, website, contract addresses, Agent ID usage description, reward address. |
 
 ## Decisions I need from you
 
-1. Do you want to chase this at all given the Base deadline on Dec 5? My view: yes, but only after Base is submitted, and only if step 1 (bStocks swappable) passes.
+1. Does step 1 (bStocks swappable) pass? If not, the buy flow falls back to the handoff.
 2. Can you claim an Agent ID in the Binance App today? Everything else depends on it.
 3. Do you have a Neynar key, an X token, a BSC wallet with a little BNB for gas, and a BscScan API key (needed to verify the contract)?
 
 ## Not in scope
 
-Leverage, shorting, perps, auto-trading without confirmation, any "returns" claims, name lookup tools, and witness encryption (see the earlier discussion: research only).
+Leverage, shorting, perps, auto-trading without confirmation, any "returns" claims, and name lookup tools.
