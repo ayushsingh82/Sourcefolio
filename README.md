@@ -10,6 +10,7 @@ Notes for the Binance Wallet x BNB Chain **Agent ID Hackathon** (60,000 USDC). S
 | `05-witness-encryption-praxis.md` | Praxis witness encryption: what it is, why it can't ship now, and honest alternatives |
 | `06-decisions-and-features.md` | **Start here when recalling**: decisions (Innovation Award, X-only, Base first), feature list, conditions check, to-dos |
 | `07-nextjs-architecture.md` | **Build blueprint**: Next.js stack, contract, repo layout, flows, API, phases |
+| `08-task-split.md` | Who builds what: Shikhar (Agent ID and BNB) vs you (app, UI, agent), hand-offs, UI inventory |
 | `03-project-plan.md` | The idea ("Your feed is your basket, and your agent builds it"), design, reuse map, red-line checklist, timeline |
 
 Related: the Base version of this idea is in `../stock-reels`.
