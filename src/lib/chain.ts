@@ -18,3 +18,48 @@ export const agentIdAbi = [
     outputs: [{ name: "", type: "uint256" }],
   },
 ] as const;
+
+// AgentBaskets ABI, from the interface in 07-nextjs-architecture.md.
+// Shikhar: replace with the compiled ABI once the contract is final.
+export const basketsAbi = [
+  {
+    type: "function",
+    name: "publish",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "tokens", type: "address[]" },
+      { name: "weightsBps", type: "uint16[]" },
+      { name: "note", type: "string" },
+    ],
+    outputs: [{ name: "id", type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "copy",
+    stateMutability: "nonpayable",
+    inputs: [{ name: "id", type: "uint256" }],
+    outputs: [{ name: "newId", type: "uint256" }],
+  },
+  {
+    type: "event",
+    name: "BasketPublished",
+    inputs: [
+      { name: "id", type: "uint256", indexed: true },
+      { name: "author", type: "address", indexed: true },
+      { name: "tokens", type: "address[]", indexed: false },
+      { name: "weightsBps", type: "uint16[]", indexed: false },
+      { name: "note", type: "string", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "BasketCopied",
+    inputs: [
+      { name: "id", type: "uint256", indexed: true },
+      { name: "copier", type: "address", indexed: true },
+      { name: "newId", type: "uint256", indexed: true },
+    ],
+  },
+] as const;
+
+export const explorerTx = (hash: string) => `https://bscscan.com/tx/${hash}`;
