@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fffdf5;
+  --foreground: #17171a;
 }
 
 @theme inline {
@@ -12,15 +12,34 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes lp-word { from { transform: translateY(110%); } to { transform: translateY(0); } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes lp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+@keyframes lp-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes lp-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.lp-word { display: inline-block; animation: lp-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.lp-rise { animation: lp-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lp-pop { animation: lp-pop 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lp-bob { animation: lp-bob 3s ease-in-out infinite; }
+.lp-drift { animation: lp-drift 60s linear infinite; }
+.lp-carousel:hover .lp-drift { animation-play-state: paused; }
+.btn-shimmer { position: relative; overflow: hidden; }
+.btn-shimmer::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  animation: shimmer 3s infinite;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-word, .lp-rise, .lp-pop, .lp-bob, .lp-drift, .btn-shimmer::after { animation: none; }
+  html { scroll-behavior: auto; }
 }
