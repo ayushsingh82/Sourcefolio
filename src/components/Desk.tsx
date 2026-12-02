@@ -3,17 +3,21 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { addItem, type BasketItem } from "@/lib/basket";
+import type { Draft } from "@/lib/draft";
 import { useMounted } from "@/lib/useMounted";
 import type { Quote } from "@/lib/prices";
 import type { FeedStatus, Mode, Post } from "@/lib/social";
 import { AgentIdBadge } from "@/components/AgentIdBadge";
 import { AgentIdGate } from "@/components/AgentIdGate";
+import { BasketRail } from "@/components/BasketRail";
 import { ConnectButton } from "@/components/ConnectButton";
+import { DraftButton } from "@/components/DraftButton";
+import { DraftPanel } from "@/components/DraftPanel";
 import { Feed, FeedSkeleton } from "@/components/Feed";
 import { Logo } from "@/components/Logo";
 import { RiskNotice } from "@/components/RiskNotice";
 import { SourcePicker } from "@/components/SourcePicker";
-import { TickerChip } from "@/components/TickerChip";
 
 type DeskData = { posts: Post[]; quotes: Record<string, Quote>; sample: boolean; status: FeedStatus; message?: string };
 
@@ -47,7 +51,8 @@ function DeskBody({ placeholder = false }: { placeholder?: boolean }) {
           return Array.isArray(h) ? h.filter((x): x is string => typeof x === "string").slice(0, 10) : [];
         }, []),
   );
-  const [picked, setPicked] = useState<string[]>([]);
+  const [basket, setBasket] = useState<BasketItem[]>([]);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const loaded = !placeholder;
 
   useEffect(() => {
@@ -69,7 +74,7 @@ function DeskBody({ placeholder = false }: { placeholder?: boolean }) {
   });
 
   const quotes = desk.data?.quotes ?? {};
-  const add = (t: string) => setPicked((p) => (p.includes(t) ? p : [...p, t]));
+  const add = (t: string) => setBasket((b) => addItem(b, t));
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
@@ -125,22 +130,22 @@ function DeskBody({ placeholder = false }: { placeholder?: boolean }) {
         <aside className="flex flex-col gap-4 rounded-[28px] bg-white p-6 ring-1 ring-[#f0e3b0] md:sticky md:top-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Your basket</h2>
-            <p className="mt-1 text-sm text-[#6b6a63]">Tap a ticker in the feed to add it. Your agent can draft one for you.</p>
+            <p className="mt-1 text-sm text-[#6b6a63]">Tap a $TICKER in the feed to add it, or let your agent draft one. You review every pick before anything is published.</p>
           </div>
-          {picked.length ? (
-            <div className="flex flex-wrap gap-1.5">
-              {picked.map((t) => (
-                <button key={t} type="button" onClick={() => setPicked((p) => p.filter((x) => x !== t))} title="Remove">
-                  <TickerChip ticker={t} quote={quotes[t]} />
-                </button>
-              ))}
-            </div>
+          {draft ? (
+            <DraftPanel
+              draft={draft}
+              quotes={quotes}
+              onUse={(items) => {
+                setBasket(items);
+                setDraft(null);
+              }}
+              onDiscard={() => setDraft(null)}
+            />
           ) : (
-            <p className="rounded-2xl border border-dashed border-[#f0e3b0] px-4 py-6 text-center text-xs text-[#8e8a76]">Nothing picked yet.</p>
+            <DraftButton posts={desk.data?.posts ?? []} onDraft={setDraft} />
           )}
-          <button disabled className="w-full rounded-full bg-[#17171a] px-5 py-3 text-sm font-semibold text-[#F0B90B] opacity-50">
-            Draft with my agent
-          </button>
+          <BasketRail items={basket} quotes={quotes} onChange={setBasket} />
           <AgentIdGate action="publish baskets">
             <button disabled className="w-full rounded-full bg-[#F0B90B] px-5 py-3 text-sm font-semibold text-[#17171a] opacity-60">
               Publish under my Agent ID (contract not deployed yet)
