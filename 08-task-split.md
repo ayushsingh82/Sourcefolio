@@ -19,7 +19,7 @@ Shikhar starts first. Your publish, copy and gate screens depend on his contract
 | Deploy | Deploy to BSC testnet then mainnet and verify on BscScan | Deploy the app to Vercel and set env vars |
 | Chain code | `lib/chain.ts` (addresses, ABIs), `agentId.ts` helper, event indexing for `/api/baskets` | Use those in the UI. Mock them until they land. |
 | Buy flow | Approve plus swap batch with exact amounts, or the Convert/Spot handoff, plus `/api/quote` | `BasketBuy` UI, `EligibilityCheck`, `ConfirmModal` for buys |
-| Feed | Nothing | `/api/desk`, `Feed`, `SourcePicker`, `social.ts` (X only) |
+| Feed | Get an X API bearer token (developer.x.com, a plan that allows `tweets/search/recent`), check it works, and share it privately (never commit it or paste it in chat) | `/api/desk`, `Feed`, `SourcePicker`, `social.ts` (X only) |
 | Basket building | Nothing | `BasketRail` (weights, sliders, always 100%), `basket.ts` |
 | Agent | Nothing | `/api/draft-basket` (prompt, schema, allow-list and weight validation, citations), `DraftButton`, `DraftPanel` |
 | Basket actions | Nothing. The contract handles them. | `PublishButton`, `CopyButton`, `ConfirmModal`, `TxStatus` |
@@ -37,6 +37,7 @@ Shikhar starts first. Your publish, copy and gate screens depend on his contract
 | Buy route decision (A, B or C) | Shikhar | `BasketBuy`, `ConfirmModal` for buys |
 | bStocks address list and price source | Shikhar | `/api/prices`, `TickerChip`, the draft allow-list |
 | Deployed contract address | Shikhar | Landing page, `/about`, submission |
+| X API bearer token (`X_BEARER_TOKEN`) | Shikhar | Real posts in `/api/desk` and `Feed` (until then the feed shows labelled sample posts) |
 | Live app URL | You | Submission, outreach, X post |
 
 ## UI inventory (yours)
