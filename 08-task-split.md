@@ -11,9 +11,11 @@ Shikhar starts first. Your publish, copy and gate screens depend on his contract
 
 | Area | Shikhar (Agent ID and BNB) | You (app, UI, agent) |
 |---|---|---|
-| Identity | Claim an Agent ID in the Binance App and confirm `balanceOf` is above 0 | Wallet connect on `bsc` (no QR login), `AgentIdBadge` (your own ID only), `AgentIdGate` |
+| Account setup | Make sure the Binance account is verified (KYC, as Binance requires), set up the Agentic Wallet, and register the agent. Also check whether bStocks eligibility needs extra verification or has region limits. Only the account holder can do this. | Nothing. Use the wallet Shikhar sets up for testing. |
+| Identity | Claim an Agent ID in the Binance App (Wallet > banner > Agent ID) and confirm `balanceOf` is above 0 | Wallet connect on `bsc` (no QR login), `AgentIdBadge` (your own ID only), `AgentIdGate` |
 | bStocks | Verify addresses, swap-ability, restrictions and price source, then pick buy route A, B or C | `/api/prices`, `TickerChip` with price and 24h move, stale-price state |
 | Contract | `AgentBaskets.sol` (gate, `publish`, `copy`, events, no owner) with Foundry and fork tests | Nothing. You only call it from the UI. |
+| Registry and contract setup | Register the project's contract addresses for the hackathon (so interactions are counted), and list them in the submission | Show the registered contract address in the landing page and `/about` |
 | Deploy | Deploy to BSC testnet then mainnet and verify on BscScan | Deploy the app to Vercel and set env vars |
 | Chain code | `lib/chain.ts` (addresses, ABIs), `agentId.ts` helper, event indexing for `/api/baskets` | Use those in the UI. Mock them until they land. |
 | Buy flow | Approve plus swap batch with exact amounts, or the Convert/Spot handoff, plus `/api/quote` | `BasketBuy` UI, `EligibilityCheck`, `ConfirmModal` for buys |
