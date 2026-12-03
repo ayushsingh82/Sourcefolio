@@ -16,6 +16,8 @@ Start with the [development roadmap](docs/phases.md) and [feature plan](docs/fea
 
 ## Run locally
 
-Use the package manager for the lockfile in your checkout. The reviewed npm snapshot uses `npm ci` then `npm run dev`. If using the pnpm migration checkout, use `pnpm install --frozen-lockfile` then `pnpm dev`. Open `http://localhost:3000`.
+Run `pnpm install --frozen-lockfile` then `pnpm dev` from the repository root. Open `http://localhost:3000`.
+
+The Foundry project lives in [`contracts/`](contracts/README.md). From the repository root, `forge build --root contracts` compiles the Solidity sources. [Repository layout](docs/rearchitecture.md)
 
 `X_BEARER_TOKEN` and `ANTHROPIC_API_KEY` are server-side environment variables. Without them the current prototype uses labelled sample input and rule-based drafts. `NEXT_PUBLIC_BASKETS_ADDRESS` is the public project contract configuration used by the publish UI. Keep credentials in `.env.local` or the deployment environment. Tokenized securities involve risk and access depends on eligibility. [Integration details](docs/integrations-and-release.md)

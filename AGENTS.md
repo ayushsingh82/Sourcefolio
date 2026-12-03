@@ -7,9 +7,9 @@ Choose the workflow by the deliverable the user requests. An explicit skill choi
 | Requested work | Default workflow | Agent Baskets example |
 |---|---|---|
 | Product direction, requirements or a feature spec | gstack `office-hours` to evaluate an idea, `spec` to turn it into a buildable feature | Decide what Copy to Desk should do and write its acceptance criteria |
-| Architecture, migration design or a phase plan | gstack `plan-eng-review` | Plan the `apps/web` move, contract ABI handoff and release sequence |
+| Architecture, migration design or a phase plan | gstack `plan-eng-review` | Plan the Foundry contract, ABI handoff and release sequence |
 | A substantial standalone guide or release documentation pass | gstack `document-generate` for a new guide, `document-release` for a release audit | Write the Agent ID holder onboarding guide or reconcile docs with a shipped release |
-| Code explanation, bug fix, implementation, refactor, tests or ordinary diff review | Ponytail. Use `ponytail-review` for a focused review and `ponytail-audit` for an explicitly requested repo audit. | Move the Next.js app, fix Desk persistence, or implement and test verified basket readback |
+| Code explanation, bug fix, implementation, refactor, tests or ordinary diff review | Ponytail. Use `ponytail-review` for a focused review and `ponytail-audit` for an explicitly requested repo audit. | Build the basket registry, fix Desk persistence, or implement and test verified readback |
 | Implementation with a related README or configuration example | Ponytail for the whole change | Wire the draft endpoint and update its request example in the same pass |
 | End-to-end QA or a QA report | gstack `qa-only` for the browser, API or wallet journey. Use Ponytail for requested fixes and regression tests, then rerun the QA checks. | Publish with one holder, open the basket signed out, copy with a second holder and reopen after reload |
 | Typo, sentence rewrite or similarly small edit | Codex directly | Fix a link caption or tighten a line of the landing page |
