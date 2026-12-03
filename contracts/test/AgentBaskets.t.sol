@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.24;
+
+import {AgentBaskets} from "../src/AgentBaskets.sol";
+import {MockAgentId} from "./MockAgentId.sol";
+
+interface Vm {
+    function prank(address caller) external;
+    function expectRevert(bytes4 selector) external;
+    function expectPartialRevert(bytes4 selector) external;
+    function expectEmit(bool topic1, bool topic2, bool topic3, bool data, address emitter) external;
+}
+
+contract AgentBasketsTest {
+    event BasketPublished(uint256 indexed id, address indexed author, uint256 indexed parentId);
+    event BasketCopied(uint256 indexed id, address indexed holder);
+
+    Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+    address private constant AUTHOR = address(11);
+    address private constant COPIER = address(12);
+    address private constant VISITOR = address(13);
+    address[4] private tokens = [address(21), address(22), address(23), address(24)];
+
+    AgentBaskets private baskets;
+    MockAgentId private identity;
+
+    function setUp() public {
+        identity = new MockAgentId();
+        identity.setHolder(AUTHOR, true);
+        identity.setHolder(COPIER, true);
+        baskets = new AgentBaskets(identity, tokens);
+    }
+
+    function testPublishCopyAndFork() public {
+        vm.expectEmit(true, true, true, true, address(baskets));
+        emit BasketPublished(1, AUTHOR, 0);
+        uint256 id = _publish(AUTHOR, 0);
+        require(id == 1 && baskets.nextId() == 2);
+        AgentBaskets.Basket memory record = baskets.getBasket(id);
+        require(record.author == AUTHOR && record.createdBlock == block.number && record.createdAt == block.timestamp);
+        require(record.positions.length == 2 && record.parentId == 0);
+        require(record.positions[0].token == tokens[0] && record.positions[0].weightBps == 6_000);
+        require(
+            record.positions[0].sourcePostId == 123
+                && keccak256(bytes(record.positions[0].reason)) == keccak256("Source")
+        );
+        require(record.positions[1].weightBps == 4_000);
+
+        vm.expectPartialRevert(AgentBaskets.InvalidParent.selector);
+        _publish(COPIER, id);
+        vm.expectEmit(true, true, true, true, address(baskets));
+        emit BasketCopied(id, COPIER);
+        vm.prank(COPIER);
+        baskets.copy(id);
+        require(baskets.hasCopied(id, COPIER) && baskets.copyCount(id) == 1);
+
+        uint256 forkId = _publish(COPIER, id);
+        require(baskets.getBasket(forkId).parentId == id);
+        uint256 revisionId = _publish(AUTHOR, id);
+        require(baskets.getBasket(revisionId).parentId == id);
+
+        vm.expectRevert(AgentBaskets.AlreadyCopied.selector);
+        vm.prank(COPIER);
+        baskets.copy(id);
+        vm.expectRevert(AgentBaskets.SelfCopy.selector);
+        vm.prank(AUTHOR);
+        baskets.copy(id);
+        require(baskets.copyCount(id) == 1);
+    }
+
+    function testAgentIdRequiredForWritesButNotReads() public {
+        vm.expectRevert(AgentBaskets.AgentIdRequired.selector);
+        _publish(VISITOR, 0);
+        uint256 id = _publish(AUTHOR, 0);
+        identity.setHolder(COPIER, false);
+        vm.expectRevert(AgentBaskets.AgentIdRequired.selector);
+        vm.prank(COPIER);
+        baskets.copy(id);
+        vm.prank(VISITOR);
+        require(baskets.getBasket(id).author == AUTHOR);
+    }
+
+    function testUnknownBasketCannotBeReadCopiedOrUsedAsParent() public {
+        vm.expectPartialRevert(AgentBaskets.UnknownBasket.selector);
+        baskets.getBasket(0);
+        vm.expectPartialRevert(AgentBaskets.UnknownBasket.selector);
+        vm.prank(AUTHOR);
+        baskets.copy(1);
+        vm.expectPartialRevert(AgentBaskets.UnknownBasket.selector);
+        _publish(AUTHOR, 1);
+    }
+
+    function testRejectsInvalidAllocationsAndByteLimits() public {
+        AgentBaskets.Position[] memory positions = _positions();
+        vm.expectRevert(AgentBaskets.InvalidTitle.selector);
+        _send(positions, "");
+        positions[0].reason = string(new bytes(121));
+        vm.expectPartialRevert(AgentBaskets.InvalidPosition.selector);
+        _send(positions, "Test");
+        positions[0].reason = "";
+        vm.expectPartialRevert(AgentBaskets.InvalidPosition.selector);
+        _send(positions, "Test");
+        positions[0].sourcePostId = 0;
+        positions[1].token = tokens[0];
+        vm.expectPartialRevert(AgentBaskets.DuplicateToken.selector);
+        _send(positions, "Test");
+        positions[1].token = VISITOR;
+        vm.expectPartialRevert(AgentBaskets.InvalidPosition.selector);
+        _send(positions, "Test");
+        positions[1].token = tokens[1];
+        positions[1].weightBps = 3_999;
+        vm.expectPartialRevert(AgentBaskets.InvalidWeightTotal.selector);
+        _send(positions, "Test");
+        require(baskets.nextId() == 1);
+    }
+
+    function testMaxPayloadUpToFourPositions() public {
+        AgentBaskets.Position[] memory positions = new AgentBaskets.Position[](4);
+        for (uint256 i; i < positions.length; ++i) {
+            positions[i] = AgentBaskets.Position(tokens[i], 2500, uint64(i + 1), string(new bytes(120)));
+        }
+        vm.prank(AUTHOR);
+        uint256 id = baskets.publish(positions, string(new bytes(64)), string(new bytes(280)), 0);
+        require(baskets.getBasket(id).positions.length == 4 && bytes(baskets.getBasket(id).note).length == 280);
+    }
+
+    function _positions() private view returns (AgentBaskets.Position[] memory positions) {
+        positions = new AgentBaskets.Position[](2);
+        positions[0] = AgentBaskets.Position(tokens[0], 6000, 123, "Source");
+        positions[1] = AgentBaskets.Position(tokens[1], 4000, 456, "Other source");
+    }
+
+    function _publish(address caller, uint256 parentId) private returns (uint256) {
+        AgentBaskets.Position[] memory positions = _positions();
+        vm.prank(caller);
+        return baskets.publish(positions, "Two stocks", "My research", parentId);
+    }
+
+    function _send(AgentBaskets.Position[] memory positions, string memory title) private {
+        vm.prank(AUTHOR);
+        baskets.publish(positions, title, "", 0);
+    }
+}
