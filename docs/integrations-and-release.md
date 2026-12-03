@@ -16,7 +16,7 @@ For Developer Mode, follow the documented preview and execute flow. Enabling the
 
 ## Asset catalog and prices
 
-Cross-check completed December 3, 2026. The announced BSC addresses returned the matching `symbol()` and `decimals()` values on Binance's BSC RPC and PublicNode. The GeckoTerminal multi-token endpoint returned a price field and an indexed pool for each address at the time of the check. The application still carries `null` addresses. The release should use this catalog after Shikhar independently checks the fixed deployment configuration.
+Cross-check completed December 3, 2026. The announced BSC addresses returned the matching `symbol()` and `decimals()` values on Binance's BSC RPC and PublicNode. The GeckoTerminal multi-token endpoint returned a price field and an indexed pool for each address at the time of the check. The app and local contract fixture now share the [catalog configuration](../src/lib/bscCatalog.json). The read-only [preflight script](../contracts/README.md#mainnet-preflight-and-activity-evidence) checks the deployed settings before release.
 
 | X cashtag | BSC token symbol | BSC token address | Decimals |
 |---|---|---|---:|

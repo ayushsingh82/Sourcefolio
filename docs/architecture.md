@@ -2,7 +2,7 @@
 
 [Project docs](README.md) · [Product journey](product.md#the-worked-example) · [Wallet and deployment](integrations-and-release.md)
 
-This is the proposed build interface for December 3, 2026. `src/lib/chain.ts` still contains the earlier ABI stub. Generate the web ABI from the implemented contract as a handoff so the two cannot silently diverge.
+The app imports the generated Foundry ABI through `src/lib/chain.ts`. Run `pnpm contracts:abi` when changing the contract interface. The local fixture uses the same ABI and contract as the planned public release.
 
 ## Boundaries
 
@@ -36,7 +36,7 @@ The first deployment binds to the official BSC registry and a fixed, constructor
 | Attributed copy | `hasCopied[basketId][holder]`, `copyCount[basketId]`, copy event | One per holder address per publication. Does not clone state arrays. The copied content is the immutable original and can be opened repeatedly. |
 | Unsigned draft | Active positions by token, weights, selected source IDs, draft note, optional parent, edit status | Local browser state. Read back by the same browser after refresh. Never a receipt or public record. |
 
-Proposed interface, using Solidity types for the app/contract handoff:
+The app and registry use these Solidity types.
 
 ```text
 Position = (address token, uint16 weightBps, uint64 sourcePostId, string reason)
@@ -52,7 +52,7 @@ BasketCopied(uint256 indexed id, address indexed holder)
 ```
 
 - `publish` and `copy` are nonpayable and both check `AgentID.balanceOf(msg.sender) > 0`. The caller is taken from the transaction rather than an input field. Reads are public. The contract has no proxy, owner, pause, admin, allowance or fund-handling functions. Public provenance proves what was published from an eligible address. The contract cannot attest that an X post is true or that it agrees with the publisher's note.
-- Require 1–4 positions from the fixed catalog, unique nonzero addresses, positive weights totaling 10,000, and a valid earlier `parentId` when present. Proposed byte limits are a 1–64 byte title, 0–280 byte note and 0–120 byte reason per position. Require a nonempty reason for a cited position. Use the same byte bounds and weight rules in the app and contract. Record typical and max payload costs before freezing these limits. Do not store entire posts, current prices or on-chain claims about who generated the prose.
+- Require 1–4 positions from the fixed catalog, unique nonzero addresses, positive weights totaling 10,000, and a valid earlier `parentId` when present. The byte limits are a 1–64 byte title, 0–280 byte note and 0–120 byte reason per position. Require a nonempty reason for a cited position. Use the same byte bounds and weight rules in the app and contract. Record typical and max payload costs before freezing these limits. Do not store entire posts, current prices or on-chain claims about who generated the prose.
 - Reject unknown IDs for publication reads and copies. Reject self-copy and duplicate copy. An edited copy can be published with `parentId` pointing to the copied publication. A publisher can also deliberately link an update to their own earlier publication without copying it. Historic attribution is established by the event and contract check at action time. Later Agent ID status changes affect new writes only.
 - Use decimal strings in JSON for X IDs, basket IDs and block numbers, and `bigint` at the chain adapter. Derive public X links from validated numeric IDs via a tested canonical URL format. Render all on-chain text as plain text. A deleted post, a paywalled source or a manually entered rationale must never appear as verified research.
 

@@ -17,6 +17,13 @@ The dates in the table are targets. If signing does not work from a real holder 
 
 For a compressed release, protect the public basket link, exact sources and weights, publish receipt, copy and reopen flow. Defer the recent list, version comparison, notifications and trading. Preserve a small set of representative test outputs instead of expanding the feature list late.
 
+## December 4 verification
+
+- A fresh pnpm install, lint and production build passed. The generated ABI matched the Foundry artifact. Five Solidity tests covered eligibility, bounds, attribution and duplicate copies.
+- On isolated Anvil, Chrome published a sourced allocation with exact fractional weights, opened it signed out, copied it with a second eligible wallet, reopened it after clearing storage and published an attributed adaptation. It checked replacement consent and an ineligible wallet. The browser retained its draft and the confirmed transaction after reload.
+- A read-only BSC preflight returned the official Agent ID registry response and matching symbol and decimals for each configured bStock. The app returned four live GeckoTerminal quotes and showed missing quotes under a simulated outage. X and Claude route checks passed with simulated providers, including invalid-source rejection and a model-output retry.
+- The activity scanner produced the same two-holder result across three local writes on rerun. A real deployment, live hosted X and Claude, an independent mobile holder, and the organizer’s participation count are still release checks.
+
 ## Acceptance matrix
 
 | Check | Pass condition | Evidence owner |
