@@ -4,6 +4,7 @@ import catalog from "@/lib/bscCatalog.json";
 
 export { basketsAbi } from "@/lib/agentBasketsAbi";
 export const chain = bsc;
+export const writesPaused = process.env.NEXT_PUBLIC_WRITES_PAUSED === "1";
 export const rpcUrl = process.env.NEXT_PUBLIC_BSC_RPC_URL;
 const localRpc = /^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(rpcUrl ?? "");
 const localRegistry = process.env.NEXT_PUBLIC_LOCAL_AGENT_ID_ADDRESS;

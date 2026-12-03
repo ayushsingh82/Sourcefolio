@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatEther, isAddressEqual, isHash, type Address, type Hash, type Hex, type TransactionReceipt } from "viem";
 import { useConnection, useEstimateGas, useGasPrice, useReadContract, useSendTransaction, useTransaction, useWaitForTransactionReceipt } from "wagmi";
-import { AGENT_ID_ADDRESS, basketsAbi, chain, explorerTx } from "@/lib/chain";
+import { AGENT_ID_ADDRESS, basketsAbi, chain, explorerTx, writesPaused } from "@/lib/chain";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { txErrorMessage } from "@/lib/walletError";
 
@@ -44,7 +44,19 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
   const key = `agent-baskets:tx:${chain.id}:${target.toLowerCase()}:${account.toLowerCase()}:${actionId}`;
   const [pending, setPending] = useState(() => saved(key));
   const [review, setReview] = useState<Hex>();
+  const [otherTab, setOtherTab] = useState(false);
+  const submitting = useRef(false);
   const write = useSendTransaction();
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key !== key) return;
+      setPending(saved(key));
+      setReview(undefined);
+      setOtherTab(false);
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [key]);
   const current = connection.address?.toLowerCase() === account.toLowerCase() && connection.chainId === chain.id;
   const gas = useEstimateGas({
     to: target, account, data: review, value: 0n, chainId: chain.id,
@@ -87,12 +99,42 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
   }
 
   const changed = !current || review !== data;
-  const blocked = changed ? "Your wallet or basket changed. Close this review and open it again."
+  const blocked = writesPaused ? "Publishing and copying are paused in this preview."
+    : changed ? "Your wallet or basket changed. Close this review and open it again."
     : registry.isError || (registry.data && !isAddressEqual(registry.data, AGENT_ID_ADDRESS))
       ? "The basket contract's Agent ID registry could not be verified."
       : gas.isError ? txErrorMessage(gas.error)
     : price.isError ? "The network fee is unavailable. Try again shortly."
     : !registry.isSuccess || !gas.isSuccess || !price.isSuccess ? "Checking the transaction and network fee…" : null;
+
+  async function confirm() {
+    if (!review || blocked || submitting.current || write.isPending) return;
+    const approved = review;
+    submitting.current = true;
+    try {
+      const submit = async () => {
+        const existing = saved(key);
+        if (existing) {
+          setPending(existing);
+          setReview(undefined);
+          return;
+        }
+        const hash = await write.mutateAsync({ account, to: target, data: approved, value: 0n, chainId: chain.id });
+        track({ hash, data: approved });
+        setReview(undefined);
+      };
+      // Use the same review lock across tabs when the browser supports it.
+      if (navigator.locks) await navigator.locks.request(key, { ifAvailable: true }, async (lock) => {
+        if (lock) await submit();
+        else { setReview(undefined); setOtherTab(true); }
+      });
+      else await submit();
+    } catch {
+      // The wallet error is shown in the review.
+    } finally {
+      submitting.current = false;
+    }
+  }
 
   return (
     <div className="space-y-2">
@@ -118,8 +160,9 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
         <>
           <button
             type="button"
-            disabled={!data}
+            disabled={!data || writesPaused}
             onClick={() => {
+              setOtherTab(false);
               const existing = saved(key);
               if (existing) setPending(existing);
               else { write.reset(); setReview(data); }
@@ -128,7 +171,10 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
           >
             {label}
           </button>
-          {reason && <p className="text-xs text-[#6b6a63]">{reason}</p>}
+          {(writesPaused || reason) && <p className="text-xs text-[#6b6a63]">
+            {writesPaused ? "Wallet writes are paused. You can still build and read baskets." : reason}
+          </p>}
+          {otherTab && <p role="status" className="text-xs text-[#6b6a63]">Check the wallet request in your other tab.</p>}
         </>
       )}
       {review && !pending ? (
@@ -137,14 +183,7 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
           confirmLabel={confirmLabel}
           busy={write.isPending}
           blockedReason={blocked}
-          onConfirm={() => {
-            if (!review || blocked || write.isPending) return;
-            const existing = saved(key);
-            if (existing) { setPending(existing); setReview(undefined); return; }
-            void write.mutateAsync({ account, to: target, data: review, value: 0n, chainId: chain.id })
-              .then((hash) => { track({ hash, data: review }); setReview(undefined); })
-              .catch(() => { /* The wallet error is shown in the review. */ });
-          }}
+          onConfirm={() => void confirm()}
           onClose={() => setReview(undefined)}
         >
           {children}
