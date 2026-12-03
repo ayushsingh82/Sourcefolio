@@ -21,13 +21,14 @@ Run the [Anvil fixture](contracts/README.md#test-the-app-with-anvil) to try publ
 pnpm lint
 pnpm build
 pnpm contracts:test
+pnpm release:test
 pnpm contracts:abi
 node contracts/script/export-abi.mjs --check
 ```
 
 ## Hosted preview
 
-Use [the environment example](.env.example) to configure local `.env.local` or the host. Keep X and Anthropic keys server-side. A real preview uses `X_BEARER_TOKEN` and `ANTHROPIC_API_KEY` and leaves `DEMO_MODE` unset. Set `NEXT_PUBLIC_BASKETS_ADDRESS` to the deployed project registry before building the app. Supply a browser-accessible BSC RPC and a server-only RPC if the default endpoint is unsuitable. Set `BSC_FALLBACK_RPC_URL` for a second server-side read endpoint.
+Use [the environment example](.env.example) to configure local `.env.local` or the host. Keep X and Anthropic keys server-side. A real preview uses `X_BEARER_TOKEN` and `ANTHROPIC_API_KEY` and leaves `DEMO_MODE` unset. Set `NEXT_PUBLIC_BASKETS_ADDRESS` to the deployed project registry before building the app. Supply a browser-accessible BSC RPC and a server-only RPC if the default endpoint is unsuitable. Set `BSC_FALLBACK_RPC_URL` for a second server-side read endpoint. A build with `NEXT_PUBLIC_WRITES_PAUSED=1` keeps published pages and existing receipt tracking available while it pauses new wallet actions.
 
 The registry has no owner, upgrade, pause or custody functions. It requires an Agent ID on each publish and copy. For the public pilot, independently verify the deployed source, supported wallet path, provider access, and real publish and copy receipts. [Technical design](docs/architecture.md) · [Release and provider checks](docs/integrations-and-release.md)
 

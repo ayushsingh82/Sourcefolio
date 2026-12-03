@@ -9,6 +9,7 @@ From the repository root:
 ```sh
 pnpm contracts:abi
 pnpm contracts:test
+pnpm release:test
 forge fmt --root contracts --check
 node contracts/script/export-abi.mjs --check
 ```
@@ -34,9 +35,35 @@ In the Desk, publish a manually reviewed basket from the first wallet. Open its 
 node contracts/script/preflight.mjs
 node contracts/script/deployment-plan.mjs > /tmp/agent-baskets-deployment.json
 node contracts/script/preflight.mjs "$BASKETS_ADDRESS" "$HOLDER_ADDRESS"
-node contracts/script/activity.mjs "$BASKETS_ADDRESS" "$FIRST_BLOCK" "$LAST_BLOCK"
+node contracts/script/activity.mjs "$BASKETS_ADDRESS" "$FIRST_BLOCK" "$LAST_BLOCK" \
+  2026-11-18T08:00:00Z 2026-12-09T08:00:00Z
 ```
 
-`BSC_RPC_URL` optionally selects the RPC. Preflight reads the official registry and token metadata. With a deployment address, it also checks that the contract uses the official registry and accepts all four catalog assets. With a holder address, it checks the holder’s Agent ID balance. The deployment plan creates an unsigned contract creation request with the official registry and exact catalog. Review it in the deployment wallet, authorize deployment there, and verify the source and constructor on BscScan. Retain independent publish and copy receipts.
+`BSC_RPC_URL` optionally selects the RPC. Preflight reads the official registry and token metadata. With a deployment address, it compares the deployed runtime against the compiled artifact with the official registry, then checks all four catalog assets. With a holder address, it checks the holder’s Agent ID balance. The deployment plan creates an unsigned contract creation request with the official registry and exact catalog. Review it in the deployment wallet, authorize deployment there, and verify the source and constructor on BscScan. Retain independent publish and copy receipts.
 
-The activity scan covers an inclusive block range and outputs publication and copy events with their transaction hashes. It deduplicates the holder addresses across both actions. Use confirmed blocks within the submission window on the registered deployment and reconcile the result with the organizer’s count.
+The scanner reads an inclusive range of confirmed blocks. Add the UTC opening and closing times to include only activity at or after opening and before closing. It checks the successful receipt, exact direct caller and matching contract event, then reports publish, copy and unique-holder counts separately. It records the final block hash so a scan can be reproduced. Reconcile the team's count with the organizer's tally. [Hackathon announcement](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+
+## Rehearse a real holder action
+
+Use the verified deployment and a holder's own BSC address. Create a local action file with reviewed content:
+
+```json
+{
+  "kind": "publish",
+  "title": "My research basket",
+  "note": "My public thesis.",
+  "positions": [
+    { "ticker": "NVDA", "weightBps": 6000 },
+    { "ticker": "AMZN", "weightBps": 4000 }
+  ]
+}
+```
+
+Each position can include a decimal string `sourcePostId` and a short cited `reason`. For a copy, use `{"kind":"copy","id":"1"}`. Prepare the reviewed call, then validate the exact action against a submitted transaction:
+
+```sh
+node contracts/script/holder-proof.mjs "$BASKETS_ADDRESS" "$HOLDER_ADDRESS" action.json
+node contracts/script/holder-proof.mjs "$BASKETS_ADDRESS" "$HOLDER_ADDRESS" action.json "$TX_HASH"
+```
+
+The first command checks eligibility, simulates the call and returns the target, zero native value, calldata and gas estimate. If the browser route is unavailable, pass those same fields into the official Agentic Wallet Developer Mode preview. Review the wallet's decoded call and fee, approve from the holder's device, then use the second command with the public hash. Record the wallet surface, app version and explicit approval separately. Keep keys, session tokens, pairing codes and preview request IDs with the holder. [Binance Developer Mode](https://web3.binance.com/en/dev-docs/products/agentic-wallet/use-cases/developer-mode#contract-calls)

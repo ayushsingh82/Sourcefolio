@@ -4,7 +4,7 @@
 
 Agent Baskets starts with a complete publish-and-copy journey for bStocks research. After that, the product grows around following changes to a thesis, discovering credible research, and eventually acting on an allocation through a supported wallet and venue. Each release leaves users with something they can use while the next one is in development. [Product spec](product.md)
 
-**Starting point on December 3, 2026.** The checkout at `b0d088c` has the Desk, editable weights, sample data, the Agent ID balance check, and a publish confirmation UI. The project contract, public reader and copy flow still need implementation. Real holder signing and hosted X-to-Claude drafting still need proof. The latest local changes include planning docs and a package-manager transition. [Verified baseline](feedback.md#what-the-checkout-proves)
+**Current branch on December 4, 2026.** The registry, evidence-preserving Desk, public reader, copy and reopen run end to end on Anvil. Release tooling now checks the deployed bytecode, matches a wallet receipt to the approved action and filters the submission tally. The open gates are the mainnet deployment, a hosted real X-to-Claude draft, an independent holder rehearsal and a public source link. [Verification evidence](launch-checklist.md#december-4-verification)
 
 ## Phases at a glance
 

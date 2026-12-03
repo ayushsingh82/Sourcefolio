@@ -24,6 +24,10 @@ For a compressed release, protect the public basket link, exact sources and weig
 - A read-only BSC preflight returned the official Agent ID registry response and matching symbol and decimals for each configured bStock. The app returned four live GeckoTerminal quotes and showed missing quotes under a simulated outage. X and Claude route checks passed with simulated providers, including invalid-source rejection and a model-output retry.
 - The activity scanner produced the same two-holder result across three local writes on rerun. A real deployment, live hosted X and Claude, an independent mobile holder, and the organizer’s participation count are still release checks.
 
+GitHub reports that the repository is private and has no recorded deployment. Verify the published contract source on BscScan and check the contract link signed out. Use an approved public repository if the submission form asks for a separate source link. The connected Vercel account had no project under either the repository name or the product name. [Official participation rules](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+
+The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action) checks bytecode, exact calldata and a successful receipt. Use the [time-bounded activity scan](../contracts/README.md#mainnet-preflight-and-activity-evidence) on the submitted deployment and keep the timestamped output. The local release test exercises a forwarded call, a write exactly at the cutoff, and a mismatched receipt. Chrome verified keyboard focus and Escape, wallet rejection, a single broadcast across two tabs and readback with app writes paused. Refreshing while a transaction was pending kept the hash visible and the send button unavailable.
+
 ## Acceptance matrix
 
 | Check | Pass condition | Evidence owner |
@@ -45,7 +49,7 @@ For a compressed release, protect the public basket link, exact sources and weig
 
 ## Submission evidence
 
-- [ ] Public product URL, source repository and verified BscScan address accessible without an account. Record chain ID, deploy block, deployed source commit and constructor configuration.
+- [ ] Public product URL and verified contract source on BscScan accessible without an account. Record chain ID, deploy block, deployed source commit and constructor configuration.
 - [ ] Owner-permission statement agrees with the deployed source. Product wording and risk notice agree with actual capabilities. Agent ID is described as publishing and copy eligibility and attribution.
 - [ ] Preferred wallet route documented and outside-holder rehearsal recorded. If Developer Mode is the working route, record organizer guidance and the out-of-band steps in the tester instructions. Keep wallet approval and sessions with the holder.
 - [ ] Public basket link, publish hash and copy hash. Demo opens the public page signed out, shows the sources, then takes a second holder through copy and reopen.

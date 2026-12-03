@@ -44,7 +44,7 @@ Four bStocks, one Desk, one canonical basket page and two on-chain actions. The 
 | **2.1** | Verified mainnet registry | The reviewed contract is deployed to BSC. BscScan shows matching public source and constructor settings. The app uses the exact reviewed address and generated ABI. | Planned |
 | **2.2** | Hosted product and real example | An anonymous visitor opens the public site and can follow a link to a real basket. Hosted X, model and quote behavior match the public claims. Signing instructions match the wallet route that passed. | Planned |
 | **2.3** | Independent publish-and-copy rehearsal | Outside holders complete the live journey from the actual supported phone wallet path. Save a publish receipt, public link, copy receipt and reopen result. | Planned |
-| **2.4** | Eligible activity tally | Re-running the event scan produces the same deduplicated count from successful eligible writes on the submitted contract for the date range. The scanner produced an identical result on rerun using a local fixture. The live address and count remain pending. | Partial |
+| **2.4** | Eligible activity tally | Re-running the event scan produces the same deduplicated count from successful eligible writes on the submitted contract for the date range. The local scanner verifies receipts, rejects forwarded calls, filters by the UTC cutoff and reproduces the same result. The live address and count remain pending. | Partial |
 | **2.5** | Launch and submission evidence | A reviewer can open the verified source, public example and demo. The team records its supported wallet path, accurate release claims and submission confirmation. [Release checklist](launch-checklist.md#submission-evidence) | Planned |
 
 ## Phase 3 · Basket updates and following
