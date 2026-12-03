@@ -26,6 +26,8 @@ pnpm contracts:abi
 node contracts/script/export-abi.mjs --check
 ```
 
+GitHub Actions runs the offline contract and release checks, lint, and the production build. The [BSC fork check](contracts/README.md#test-against-bsc-state) runs separately against public BSC state.
+
 ## Hosted preview
 
 Use [the environment example](.env.example) to configure local `.env.local` or the host. Keep X and Anthropic keys server-side. A real preview uses `X_BEARER_TOKEN` and `ANTHROPIC_API_KEY` and leaves `DEMO_MODE` unset. Set `NEXT_PUBLIC_BASKETS_ADDRESS` to the deployed project registry before building the app. Supply a browser-accessible BSC RPC and a server-only RPC if the default endpoint is unsuitable. Set `BSC_FALLBACK_RPC_URL` for a second server-side read endpoint. A build with `NEXT_PUBLIC_WRITES_PAUSED=1` keeps published pages and existing receipt tracking available while it pauses new wallet actions.
