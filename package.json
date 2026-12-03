@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "contracts:abi": "forge build --root contracts && node contracts/script/export-abi.mjs",
-    "contracts:test": "forge test --root contracts --offline"
+    "contracts:test": "forge test --root contracts --offline",
+    "release:test": "forge build --root contracts && node --test contracts/test/release-tools.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
