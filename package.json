@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "contracts:abi": "forge build --root contracts && node contracts/script/export-abi.mjs",
+    "contracts:test": "forge test --root contracts --offline"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
