@@ -1,5 +1,7 @@
 # Project plan: agentic stock baskets on BNB Chain with Agent ID
 
+This is the original December 1 proposal. Start with the [current product scope](docs/product.md) and [phased delivery plan](docs/phases.md) for build decisions.
+
 Written 2026-12-01. Submission closes **2026-12-09 08:00 UTC**, so about 8 days. Read `01-announcement.md` (rules) and `02-bstocks-research.md` (open questions) first.
 
 ## The pitch (one line)

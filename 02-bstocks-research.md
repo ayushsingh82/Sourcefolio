@@ -1,5 +1,7 @@
 # bStocks: do stocks exist on BNB Chain? (research)
 
+December 3 follow-up with four issuer-listed addresses, on-chain symbol and decimal checks, and quote availability is in the [integration plan](docs/integrations-and-release.md#asset-catalog-and-prices).
+
 Short answer: **yes.** Binance has its own tokenized-stock product on BNB Chain called **bStocks**. These are the tokenized stocks our app will use.
 
 Checked 2026-12-01 through web search. I did **not** verify contract addresses or run any on-chain call, so everything marked "verify" is still open.

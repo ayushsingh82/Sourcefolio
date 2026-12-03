@@ -1,64 +1,21 @@
 # Agent Baskets
 
-**Your feed is your basket, and your agent builds it.**
+Agent Baskets is a research desk for turning X posts into an editable bStocks allocation. The proposed release lets Agent ID holders publish a basket with its sources and lets other holders copy it into their own Desk. Published basket pages are intended to be readable without a wallet.
 
-Built for the Binance Wallet x BNB Chain **Agent ID Hackathon** (60,000 USDC). Submission closes **2026-12-09 08:00 UTC**.
+This project targets the Binance Wallet and BNB Chain Agent ID Hackathon. The submission deadline is **December 9, 2026 at 1:30 p.m. IST (08:00 UTC)**. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
-## What we are building
+## Current status
 
-A Next.js app on BNB Chain where an **Agent ID** holder:
+The Next.js prototype has a landing page, Desk, sample feed and drafts, editable weights, an injected wallet connector, an Agent ID balance check and a publish confirmation UI. A production build and the sample flow passed at commit `b0d088c`. Live X and Claude configuration, a supported signing path from a real holder's eligible address, the project contract, public basket pages and copying are release milestones. The buy flow is a later milestone.
 
-1. Follows X accounts and sees `$TICKER` chips with live prices on each post.
-2. Lets their agent draft a basket of tokenized stocks (bStocks) from those posts, with a reason and a source link for every pick.
-3. Reviews the basket and **confirms it in their own wallet**. The agent never signs.
-4. **Publishes** the basket onchain under their Agent ID, so other Agent ID holders can **copy** it.
-5. Buys the basket, with exact-amount approvals only.
+The proposed registry checks the publisher and copier against the official Agent ID contract, stores research allocations and records attributed copies. The proposed contract design has no owner, admin, upgrade, pause or custody functions. The mainnet deployment and its BscScan link will be recorded after independent verification. [Technical design](docs/architecture.md) · [Release evidence](docs/phases.md#submission-evidence)
 
-## How Agent ID is used
+## Project documentation
 
-- **Access control:** the `AgentBaskets` contract reverts unless the caller holds an Agent ID (`balanceOf` on `0x60b9262456de011f7d15a54cdd8c48baaa8b022f`).
-- **Identity:** every published basket is authored by an Agent ID holder, and every copy is attributed to the copier's Agent ID.
-- **Agent flow:** the holder's own agent drafts, and the holder confirms.
-- **Signal:** "copied by N Agent IDs" shows which baskets people trust.
-
-## Contract: no owner permissions
-
-`AgentBaskets` has no owner, no admin, no upgrade, no pause, no fees and no custody of funds. It stores baskets and emits events. Source is verified and open on BscScan (address added after deploy).
-
-## Stack
-
-Next.js (App Router, TypeScript, Tailwind), wagmi and viem on BNB Smart Chain, Foundry for the contract, Anthropic API for drafting, X API for the feed. No database; baskets live in contract events.
-
-## Safety
-
-- No QR or pairing-code login, no stored sessions, no collected keys.
-- Every publish, copy, approval and buy shows a confirm screen.
-- No unlimited approvals and no bundled extra transfers.
-- Risk warning on every page that can trade.
-- Not financial advice. Tokenized stocks can lose value, and availability depends on your region.
-
-## Docs
-
-| File | What's in it |
-|---|---|
-| `01-announcement.md` | The official announcement: dates, rewards, judging, safety red lines, developer links |
-| `02-bstocks-research.md` | Binance's tokenized stocks (bStocks) on BNB Chain, what's known and what is still unverified |
-| `03-project-plan.md` | The idea, design, reuse map, red-line checklist, timeline |
-| `06-decisions-and-features.md` | Decisions, feature list, conditions check, to-dos |
-| `07-nextjs-architecture.md` | Build blueprint: stack, contract, repo layout, flows, API, phases |
-| `08-task-split.md` | Who builds what: Shikhar (Agent ID and BNB) vs the app, UI and agent work |
+Start with the [development roadmap](docs/phases.md) and [feature plan](docs/features.md). The [implementation plan](docs/implementation-plan.md) sequences the work and ownership, and the [launch checklist](docs/launch-checklist.md) covers the hackathon pilot and submission. The [docs index](docs/README.md) links the product spec, technical design, provider checks and review.
 
 ## Run locally
 
-```bash
-npm install
-npm run dev
-```
+Use the package manager for the lockfile in your checkout. The reviewed npm snapshot uses `npm ci` then `npm run dev`. If using the pnpm migration checkout, use `pnpm install --frozen-lockfile` then `pnpm dev`. Open `http://localhost:3000`.
 
-Open http://localhost:3000.
-
-## Status
-
-App side: wallet connect and Agent ID gate, X feed, bStocks prices, basket rail and agent drafting are built (see the Progress section in `08-task-split.md`). Not built yet: the `AgentBaskets` contract, publish/copy, explore and basket pages, and the buy flow. bStocks addresses are placeholders until verified.
-
-Env (`.env.local`, never committed): `X_BEARER_TOKEN`, `ANTHROPIC_API_KEY`, `NEXT_PUBLIC_BASKETS_ADDRESS`. Without the first two the app shows clearly labelled sample posts and sample drafts.
+`X_BEARER_TOKEN` and `ANTHROPIC_API_KEY` are server-side environment variables. Without them the current prototype uses labelled sample input and rule-based drafts. `NEXT_PUBLIC_BASKETS_ADDRESS` is the public project contract configuration used by the publish UI. Keep credentials in `.env.local` or the deployment environment. Tokenized securities involve risk and access depends on eligibility. [Integration details](docs/integrations-and-release.md)

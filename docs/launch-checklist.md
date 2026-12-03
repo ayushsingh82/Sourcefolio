@@ -1,0 +1,46 @@
+# Agent ID Hackathon release checklist
+
+[Development roadmap](phases.md) · [Implementation plan](implementation-plan.md) · [Integration and deployment](integrations-and-release.md)
+
+## Dates and decisions
+
+**Official cutoff: Wednesday, December 9, 2026 at 1:30 p.m. IST (08:00 UTC).** The Innovation Award requires a live product and at least 30 distinct Agent ID addresses interacting with the participating contracts during the submission window, which began November 18 at 08:00 UTC. The event also calls for BNB Chain deployment, active Agent ID use and publicly verified contract source on BscScan. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+
+| Target date | Outcome to check |
+|---|---|
+| **Dec 3–4** | Wallet proof is underway. Agree on a fixture and clean build baseline. Begin recruiting existing holders in parallel. Confirm who has access to hosting, provider credentials and the submission account. |
+| **Dec 4–5** | Aim to finish the publish → read → copy → reopen loop and release the verified contract and hosted site when the checklist passes. Capture one hosted live draft and one end-to-end outside rehearsal. |
+| **Dec 5–8** | Run additional independent holder sessions and reconcile eligible activity against the submission contract. Fix failures in signing, mobile use and public readback. |
+| **Dec 8** | Aim to submit with time to recover from broken links or verification issues. Confirm the submitted contract, live URL and judge instructions. |
+
+The dates in the table are targets. If signing does not work from a real holder address, the contract journey is blocked for the event. If the mainnet product is working and the count is below 30, the team can check the general and Pioneer participation rules and state the actual count. If live drafting is unavailable, a manual public rehearsal can still test the product idea. The submission description and demo should accurately reflect which features were live.
+
+For a compressed release, protect the public basket link, exact sources and weights, publish receipt, copy and reopen flow. Defer the recent list, version comparison, notifications and trading. Preserve a small set of representative test outputs instead of expanding the feature list late.
+
+## Acceptance matrix
+
+| Check | Pass condition | Evidence owner |
+|---|---|---|
+| Clean checkout | Install from the agreed committed lockfile, lint and build cleanly. Record the package manager, version and app commit. | Ayush |
+| Contract rules | Eligible holders can publish and copy. Cover ineligible caller, invalid ID or parent, repeated or unsupported token, zero weight, wrong total, oversized text including multibyte text, duplicate copy and self-copy. Check the production registry with a BSC mainnet fork read and measure fees for a normal and max-sized basket. | Shikhar |
+| Real signer and explicit approval | The actual sender, positive Agent ID balance and event actor match on BSC. Run the approved wallet route from the hosted app with an outside holder. An ineligible wallet, insufficient gas and cancellation preserve the draft. | Shikhar and outside holder |
+| Real X and model | A real post and its link resolve in the live feed. After applying and editing a live draft, the final selections still point to the original post IDs. Sample data stays out of the normal published flow. Provider failure leaves manual editing usable. | Ayush |
+| Signed-out reader | The public URL opens in a fresh browser and shows exact weights, reason and source per position, author, optional parent, and the BscScan receipt. A deleted source leaves its historical ID and approved reason visible. Unknown ID and RPC or quote outage have distinct states. | Ayush and outside reader |
+| Copy and receipt recovery | An independent holder can confirm a copy, reopen it after local storage is cleared, and retain references to the original. Double click, pending transaction timeout, account change and refresh do not lead to a second write prompt for a known outstanding or completed action. | Both |
+| Phone and keyboard access | Verify the signed-out reader and wallet path on a real phone. Check 390 px browser width, persistence of sources after reload, focus restore and status text the user can read without relying on color. | Ayush |
+| Operations | Record observed X credits, draft latency and retries, quote freshness and RPC failure behavior in preview. Keep provider budgets and a fallback path for reading confirmed baskets. | Ayush |
+
+## Pilot and counting
+
+1. Recruit existing Agent ID holders with a relevant basket to read, publish or reuse. Start with a few outside holders and observe where they get stuck before widening the pilot. Track invitations, attempts, successful writes and reasons for failure. Reader usefulness and willingness to return belong in a separate product note.
+2. For the team's count, scan `BasketPublished` and `BasketCopied` logs over bounded block ranges on the intended submission contract. For each log, confirm successful receipt, configured contract, direct-call sender, event actor and in-window block timestamp. Save records keyed by chain, contract, transaction hash and log index. Deduplicate by normalized eligible actor address across both event types. Use an appropriate historical RPC if a registry check is disputed.
+3. Keep publication count, copy count and unique qualifying addresses separate. Exclude tests, preview, probe transactions and duplicate actors. Binance determines the official count. Observe the organizer rules on genuine activity and record the date of the team's tally. [Official participation and conduct rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+
+## Submission evidence
+
+- [ ] Public product URL, source repository and verified BscScan address accessible without an account. Record chain ID, deploy block, deployed source commit and constructor configuration.
+- [ ] Owner-permission statement agrees with the deployed source. Product wording and risk notice agree with actual capabilities. Agent ID is described as publishing and copy eligibility and attribution.
+- [ ] Preferred wallet route documented and outside-holder rehearsal recorded. If Developer Mode is the working route, record organizer guidance and the out-of-band steps in the tester instructions. Keep wallet approval and sessions with the holder.
+- [ ] Public basket link, publish hash and copy hash. Demo opens the public page signed out, shows the sources, then takes a second holder through copy and reopen.
+- [ ] Dated qualifying-address tally against the submitted contract and a record of counts or criteria that remain incomplete.
+- [ ] Named submission owner, organizer form fields checked, submission confirmation saved. Keep readback and supported wallet instructions available during judging.

@@ -1,5 +1,7 @@
 # Decisions, features and conditions check (saved 2026-12-01)
 
+This is the December 1 decision snapshot. Use the [current feature plan](docs/features.md) for release scope and completion checks. The [current review](docs/feedback.md) checks existing behavior and the [technical design](docs/architecture.md#design-decisions-and-when-to-revisit-them) gives the proposed decisions for this release.
+
 This is the running record of what we decided for the BNB Agent ID Hackathon. Rules are in `01-announcement.md`; the technical plan is in `03-project-plan.md`.
 
 ## Decisions so far

@@ -1,5 +1,7 @@
 # Build plan and architecture (Next.js)
 
+This is the December 2 blueprint. Use the [current architecture](docs/architecture.md) for the proposed contract interface, evidence model and recovery paths.
+
 Written 2026-12-02. Submission closes **2026-12-09 08:00 UTC**. This is the build blueprint for the fixed idea in `03-project-plan.md` and `06-decisions-and-features.md`. Nothing is scaffolded yet.
 
 **Idea:** "Your feed is your basket, and your agent builds it." An Agent ID holder's agent drafts a basket of bStocks from X posts, the holder confirms, and the basket is published (or copied) onchain under their Agent ID.

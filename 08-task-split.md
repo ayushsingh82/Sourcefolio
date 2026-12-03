@@ -1,5 +1,7 @@
 # Task split: you and Shikhar
 
+The [phased delivery plan](docs/phases.md) carries forward these roles and updates the sequencing, handoffs and acceptance evidence.
+
 Who builds what. Architecture is in `07-nextjs-architecture.md`; rules are in `01-announcement.md`.
 
 **Shikhar:** Agent ID and BNB Chain (identity, bStocks, contract, deploy, buy route).
