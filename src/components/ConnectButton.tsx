@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useConnect, useConnectors, useDisconnect, useSwitchChain } from "wagmi";
 import { short, useAgentId } from "@/lib/agentId";
 import { useMounted } from "@/lib/useMounted";
@@ -10,6 +11,7 @@ export function ConnectButton() {
   const state = useAgentId();
   const connectors = useConnectors();
   const connect = useConnect();
+  const [selected, setSelected] = useState<string>();
   const disconnect = useDisconnect();
   const switchChain = useSwitchChain();
 
@@ -18,9 +20,15 @@ export function ConnectButton() {
   if (!mounted) return <span className="h-9 w-36 rounded-full bg-[#fff3c4]" />;
 
   if (state.status === "disconnected") {
-    const injected = connectors[0];
+    const injected = connectors.find((connector) => connector.uid === selected) ?? connectors[0];
     return (
       <div className="flex flex-col items-end gap-1">
+        {connectors.length > 1 && (
+          <select aria-label="Wallet provider" value={injected?.uid} onChange={(event) => setSelected(event.target.value)}
+            className="max-w-48 rounded-full border border-[#f0e3b0] bg-white px-3 py-1 text-xs">
+            {connectors.map((connector) => <option key={connector.uid} value={connector.uid}>{connector.name}</option>)}
+          </select>
+        )}
         <button
           type="button"
           disabled={!injected || connect.isPending}

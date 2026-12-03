@@ -5,9 +5,7 @@ const COINS = [
   { t: "NVDA", left: "8%", top: "26%", size: 104 },
   { t: "TSLA", left: "18%", top: "52%", size: 76 },
   { t: "AAPL", left: "3%", top: "46%", size: 52, blur: true },
-  { t: "MSFT", left: "80%", top: "22%", size: 116 },
-  { t: "COIN", left: "75%", top: "54%", size: 84 },
-  { t: "HOOD", left: "90%", top: "42%", size: 56, blur: true },
+  { t: "AMZN", left: "80%", top: "22%", size: 116 },
 ];
 
 function Coin({ t, size, blur }: { t: string; size: number; blur?: boolean }) {
@@ -68,8 +66,8 @@ function TileRow() {
       </Tile>
       <Tile>
         <Label>Share it</Label>
-        <p className="text-[15px] leading-snug">Every basket has its own link and preview image.</p>
-        <span className="self-start rounded-full bg-[#fff3c4] px-3 py-1.5 text-xs font-semibold text-[#7a5a00]">/basket/42</span>
+        <p className="text-[15px] leading-snug">Every publication has a link anyone can open.</p>
+        <span className="self-start rounded-full bg-[#fff3c4] px-3 py-1.5 text-xs font-semibold text-[#7a5a00]">Open public basket</span>
       </Tile>
     </>
   );
@@ -100,7 +98,7 @@ export function Hero() {
           <span className="text-[#17171a]/60"><Words text="is your basket." delay={0.35} /></span>
         </h1>
         <p className="lp-rise max-w-[580px] text-base leading-normal text-[#3d3a2c] md:text-lg" style={{ animationDelay: "0.55s" }}>
-          Your agent reads the posts you follow and drafts a basket of tokenized stocks.
+          Your agent reads posts from the X accounts you select and drafts a basket of tokenized stocks.
           You review it, confirm it, and publish it onchain under your Agent ID, so other holders can copy it.
         </p>
         <div className="lp-rise flex flex-wrap justify-center gap-3 pt-2" style={{ animationDelay: "0.7s" }}>

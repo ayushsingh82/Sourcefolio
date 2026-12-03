@@ -1,6 +1,8 @@
 // X posts for the Desk (X API v2, server-side only so the token never reaches
 // the browser). Adapted from stock-reels, X only.
 import { cacheLife } from "next/cache";
+import { KNOWN_TICKERS } from "@/lib/bstocks";
+import { parseSourceId, sourceLink } from "@/lib/evidence";
 
 export type Post = {
   id: string;
@@ -33,7 +35,7 @@ export function extractTickers(text: string, known: Set<string>): string[] {
 const isPairNoise = (text: string, tickers: string[]) =>
   tickers.length === 1 && new RegExp(`(\\$${tickers[0]}\\s*/|/\\s*\\$?${tickers[0]}\\b)`, "i").test(text);
 
-export const cleanHandle = (h: string) => h.trim().replace(/^@/, "");
+export const cleanHandle = (h: string) => h.trim().replace(/^@/, "").toLowerCase();
 export const isHandle = (h: string) => /^[A-Za-z0-9_]{1,15}$/.test(h);
 
 type XTweet = {
@@ -44,6 +46,18 @@ type XTweet = {
   public_metrics?: { like_count?: number; retweet_count?: number; reply_count?: number };
 };
 type XUser = { id: string; username: string; name: string; profile_image_url?: string };
+
+let searchWindow = 0;
+let searches = 0;
+
+function reserveSearch() {
+  if (Date.now() >= searchWindow) {
+    searchWindow = Date.now() + 60_000;
+    searches = 0;
+  }
+  if (searches >= 20) throw new Error("X search budget temporarily exhausted.");
+  searches++;
+}
 
 // Throws on failure so a failed call is never cached.
 async function loadX(mode: Mode, handles: string[], knownList: string[]): Promise<Post[]> {
@@ -57,19 +71,21 @@ async function loadX(mode: Mode, handles: string[], knownList: string[]): Promis
 
   const url = new URL(`${X_API}/tweets/search/recent`);
   url.searchParams.set("query", query);
-  url.searchParams.set("max_results", "50");
+  url.searchParams.set("max_results", "20");
   url.searchParams.set("tweet.fields", "created_at,public_metrics,author_id");
   url.searchParams.set("expansions", "author_id");
   url.searchParams.set("user.fields", "username,name,profile_image_url");
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${process.env.X_BEARER_TOKEN}` } });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`X returned ${res.status}${body ? `: ${body.slice(0, 120)}` : ""}`);
-  }
+  reserveSearch();
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${process.env.X_BEARER_TOKEN}` },
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!res.ok) throw new Error(`X returned ${res.status}`);
   const json = (await res.json()) as { data?: XTweet[]; includes?: { users?: XUser[] } };
   const users = new Map((json.includes?.users ?? []).map((u) => [u.id, u]));
 
   return (json.data ?? [])
+    .filter((tweet) => parseSourceId(tweet.id) !== null)
     .map((t): Post => {
       const u = t.author_id ? users.get(t.author_id) : undefined;
       return {
@@ -80,14 +96,14 @@ async function loadX(mode: Mode, handles: string[], knownList: string[]): Promis
         likes: t.public_metrics?.like_count ?? 0,
         reposts: t.public_metrics?.retweet_count ?? 0,
         replies: t.public_metrics?.reply_count ?? 0,
-        url: `https://x.com/${u?.username ?? "i"}/status/${t.id}`,
+        url: sourceLink(t.id) ?? "https://x.com",
         tickers: extractTickers(t.text, known),
       };
     })
     .filter((p) => mode === "following" || (p.tickers.length > 0 && !isPairNoise(p.text, p.tickers)));
 }
 
-export async function getXPosts(args: {
+async function getXPosts(args: {
   mode: Mode;
   handles: string[];
   known: string[];
@@ -98,32 +114,41 @@ export async function getXPosts(args: {
   }
   try {
     const posts = await loadX(args.mode, args.handles, args.known);
-    posts.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp) || b.likes - a.likes);
-    return { posts, status: "ok" };
-  } catch (e) {
-    return { posts: [], status: "error", message: e instanceof Error ? e.message : "failed" };
+    return { posts: [...posts].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp) || b.likes - a.likes), status: "ok" };
+  } catch (error) {
+    console.error("X search failed", error instanceof Error ? error.message : "unknown");
+    return { posts: [], status: "error", message: "X search is temporarily unavailable." };
   }
 }
 
-/** Clearly labelled sample posts, used when no X token is set or ?demo=1. */
-export function samplePosts(): Post[] {
-  const now = Date.now();
-  const mk = (i: number, handle: string, name: string, text: string, tickers: string[], mins: number, likes: number): Post => ({
-    id: `sample:${i}`,
+export async function deskFeed(rawMode: string | null, rawHandles: string[], demoRequested = false) {
+  const mode: Mode = rawMode === "cashtags" ? "cashtags" : "following";
+  const handles = mode === "following"
+    ? [...new Set(rawHandles.slice(0, 40).map(cleanHandle).filter(isHandle))].sort().slice(0, 10)
+    : [];
+  const allowDemo = process.env.DEMO_MODE === "1" || process.env.NODE_ENV === "development";
+  if (allowDemo && (demoRequested || !process.env.X_BEARER_TOKEN)) {
+    return { posts: samplePosts(), status: "not_configured" as const, sample: true, message: undefined };
+  }
+
+  const feed = await getXPosts({ mode, handles, known: KNOWN_TICKERS });
+  return { ...feed, sample: false, message: feed.message ?? (feed.status === "not_configured" ? "X is not configured. Build a basket by hand to get started." : undefined) };
+}
+
+function samplePosts(): Post[] {
+  const examples = [
+    ["sample_chips", "Data-center spending guidance is up. Watching how it affects $NVDA and $AMZN.", ["NVDA", "AMZN"]],
+    ["sample_macro", "Watching whether earnings shift sentiment on $TSLA and $AAPL.", ["TSLA", "AAPL"]],
+  ] as const;
+  return examples.map(([handle, text, tickers], index) => ({
+    id: `sample:${index + 1}`,
     text,
-    author: { name, handle },
-    tickers,
-    timestamp: new Date(now - mins * 60_000).toISOString(),
-    likes,
-    reposts: Math.round(likes / 6),
-    replies: Math.round(likes / 9),
+    author: { name: "Sample research", handle },
+    tickers: [...tickers],
+    timestamp: new Date(Date.now() - (index + 1) * 60_000).toISOString(),
+    likes: 0,
+    reposts: 0,
+    replies: 0,
     url: "https://x.com",
-  });
-  return [
-    mk(1, "sample_chips", "Sample Chips Analyst", "Data-center capex guidance keeps going up. $NVDA is still the cleanest way to own that, $MSFT is the second.", ["NVDA", "MSFT"], 6, 412),
-    mk(2, "sample_macro", "Sample Macro", "Rotation out of $TSLA into $AAPL continues into the close. Watching the open tomorrow.", ["TSLA", "AAPL"], 22, 288),
-    mk(3, "sample_onchain", "Sample Onchain", "If crypto volumes stay this high, $COIN and $HOOD both print a big quarter.", ["COIN", "HOOD"], 49, 157),
-    mk(4, "sample_earnings", "Sample Earnings", "Earnings week. $META and $AMZN are the two names everyone is positioned around.", ["META", "AMZN"], 95, 903),
-    mk(5, "sample_btc", "Sample BTC Desk", "$MSTR keeps trading as a BTC proxy. Size it like one.", ["MSTR"], 140, 76),
-  ];
+  }));
 }

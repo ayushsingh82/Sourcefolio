@@ -10,7 +10,7 @@ function age(iso: string | null) {
   return mins < 90 ? `${mins}m old` : `${Math.round(mins / 60)}h old`;
 }
 
-/** $TICKER with price and 24h move. Says plainly when a price is sample, stale or missing. */
+/** $TICKER with price and 24h move. Labels indicative quotes and their age. */
 export function TickerChip({ ticker, quote, onAdd }: { ticker: string; quote?: Quote; onAdd?: (ticker: string) => void }) {
   const change = quote?.change24hPct;
   const up = (change ?? 0) >= 0;
@@ -26,12 +26,9 @@ export function TickerChip({ ticker, quote, onAdd }: { ticker: string; quote?: Q
           {Math.abs(change).toFixed(1)}%
         </span>
       ) : null}
-      {status === "sample" ? (
-        <span className="rounded-full bg-white/70 px-1.5 text-[10px] uppercase tracking-wide text-[#8e8a76]">sample</span>
-      ) : null}
       {status === "stale" ? (
         <span className="text-[10px] text-amber-700" suppressHydrationWarning>
-          {age(quote?.updatedAt ?? null)}
+          Stale · {age(quote?.updatedAt ?? null)}
         </span>
       ) : null}
       {onAdd ? <span className="ml-0.5 text-[#7a5a00]">+</span> : null}
@@ -42,14 +39,11 @@ export function TickerChip({ ticker, quote, onAdd }: { ticker: string; quote?: Q
     "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 transition-colors " +
     (status === "stale" ? "bg-amber-50 ring-amber-200 " : status === "missing" ? "bg-[#f3f1e8] ring-[#e6e2d2] " : "bg-[#fff3c4] ring-[#f0e3b0] ");
 
-  const title =
-    status === "sample"
-      ? "Sample price: the real bStocks address is not set yet"
-      : status === "stale"
-        ? "Price source is not responding; showing the last known price"
-        : status === "missing"
-          ? "No price available"
-          : "Live DEX price on BNB Chain";
+  const title = status === "stale"
+    ? "Last known indicative DEX quote"
+    : status === "missing" ? "No price available"
+      : `Indicative DEX quote on BNB Chain · fetched ${quote?.updatedAt ?? "recently"}`;
+
 
   return onAdd ? (
     <button type="button" title={`${title}. Add to basket`} onClick={() => onAdd(ticker)} className={`${cls} hover:bg-[#ffe98a]`}>

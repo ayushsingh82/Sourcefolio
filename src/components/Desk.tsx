@@ -2,9 +2,16 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { addItem, type BasketItem } from "@/lib/basket";
+import { BSTOCKS } from "@/lib/bstocks";
+import { basketPath } from "@/lib/chain";
 import type { Draft } from "@/lib/draft";
+import { readLocal, writeLocal, readLocalDraft, writeLocalDraft } from "@/lib/deskStorage";
+import { byteLength, emptyEvidence, NOTE_MAX_BYTES, REASON_MAX_BYTES, sourceLink, TITLE_MAX_BYTES, type Evidence } from "@/lib/evidence";
+import { emptyDraft } from "@/lib/publish";
+import type { PublishedBasket } from "@/lib/published";
 import { useMounted } from "@/lib/useMounted";
 import type { Quote } from "@/lib/prices";
 import type { FeedStatus, Mode, Post } from "@/lib/social";
@@ -21,140 +28,201 @@ import { RiskNotice } from "@/components/RiskNotice";
 import { SourcePicker } from "@/components/SourcePicker";
 
 type DeskData = { posts: Post[]; quotes: Record<string, Quote>; sample: boolean; status: FeedStatus; message?: string };
+type CopySource = { address: string; id: string } | null;
 
-// Only the list of X handles is kept in the browser. No sessions, no keys.
 const HANDLES_KEY = "agent-baskets:x-handles";
 const MODE_KEY = "agent-baskets:feed-mode";
+const field = "w-full rounded-xl bg-[#fffdf5] px-3 py-2 text-sm ring-1 ring-[#f0e3b0] focus:outline-[#F0B90B]";
 
-function load<T>(read: () => T, fallback: T): T {
-  try {
-    return read();
-  } catch {
-    return fallback;
-  }
-}
-
-// The body reads localStorage, so it only renders in the browser.
-export function Desk() {
+export function Desk({ from }: { from: CopySource }) {
   const mounted = useMounted();
-  return mounted ? <DeskBody /> : <DeskBody placeholder />;
+  return mounted ? <DeskBody from={from} /> : <main className="p-5">Opening the Desk…</main>;
 }
 
-function DeskBody({ placeholder = false }: { placeholder?: boolean }) {
+function DeskBody({ from }: { from: CopySource }) {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>(() =>
-    placeholder ? "following" : load(() => (localStorage.getItem(MODE_KEY) === "cashtags" ? "cashtags" : "following"), "following"),
+    readLocal(() => localStorage.getItem(MODE_KEY) === "cashtags" ? "cashtags" : "following", "following"),
   );
-  const [handles, setHandles] = useState<string[]>(() =>
-    placeholder
-      ? []
-      : load(() => {
-          const h: unknown = JSON.parse(localStorage.getItem(HANDLES_KEY) ?? "[]");
-          return Array.isArray(h) ? h.filter((x): x is string => typeof x === "string").slice(0, 10) : [];
-        }, []),
-  );
-  const [basket, setBasket] = useState<BasketItem[]>([]);
+  const [handles, setHandles] = useState<string[]>(() => readLocal(() => {
+    const value: unknown = JSON.parse(localStorage.getItem(HANDLES_KEY) ?? "[]");
+    return Array.isArray(value) ? value.filter((handle): handle is string => typeof handle === "string").slice(0, 10) : [];
+  }, []));
+  const [basket, setBasket] = useState(readLocalDraft);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [note, setNote] = useState("");
-  const loaded = !placeholder;
+  const [excludedPosts, setExcludedPosts] = useState<string[]>([]);
+  const [imported, setImported] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loaded) return;
-    localStorage.setItem(HANDLES_KEY, JSON.stringify(handles));
-    localStorage.setItem(MODE_KEY, mode);
-  }, [handles, mode, loaded]);
+    writeLocal(HANDLES_KEY, JSON.stringify(handles));
+    writeLocal(MODE_KEY, mode);
+  }, [handles, mode]);
+  useEffect(() => writeLocalDraft(basket), [basket]);
 
   const desk = useQuery({
     queryKey: ["desk", mode, handles],
-    enabled: loaded,
-    refetchInterval: 60_000,
+    staleTime: 120_000,
     queryFn: async (): Promise<DeskData> => {
-      const qs = new URLSearchParams({ mode, handles: handles.join(",") });
-      const res = await fetch(`/api/desk?${qs}`);
-      if (!res.ok) throw new Error(`Desk returned ${res.status}`);
-      return res.json();
+      const params = new URLSearchParams({ mode, handles: handles.join(",") });
+      const response = await fetch(`/api/desk?${params}`);
+      if (!response.ok) throw new Error("Could not load the Desk.");
+      return response.json();
     },
   });
 
+  const incoming = useQuery({
+    queryKey: ["copy-basket", from?.address, from?.id],
+    enabled: Boolean(from),
+    retry: false,
+    queryFn: async (): Promise<PublishedBasket> => {
+      if (!from) throw new Error("Missing basket link.");
+      const response = await fetch(`/api/baskets/${from.address}/${from.id}`);
+      if (!response.ok) throw new Error(response.status === 404 ? "Basket not found." : "Could not read the basket yet.");
+      return response.json();
+    },
+  });
+
+  function changeItems(items: BasketItem[]) {
+    setBasket((previous) => ({
+      ...previous,
+      items,
+      evidence: Object.fromEntries(items.flatMap(({ ticker }) => previous.evidence[ticker] ? [[ticker, previous.evidence[ticker]]] : [])),
+    }));
+  }
+
+  function importBasket(record: PublishedBasket) {
+    const items: BasketItem[] = [];
+    const evidence: Record<string, Evidence> = {};
+    for (const position of record.positions) {
+      if (!position.ticker) return;
+      items.push({ ticker: position.ticker, pct: position.pct });
+      evidence[position.ticker] = { reason: position.reason, sourcePostId: position.sourcePostId };
+    }
+    const next = { items, evidence, title: record.title, note: "", sample: false, parent: { address: record.address, id: record.id } };
+    writeLocalDraft(next);
+    setBasket(next);
+    setDraft(null);
+    setImported(record.id);
+    router.replace("/desk", { scroll: false });
+  }
+
+  function editEvidence(ticker: string, value: Evidence) {
+    setBasket((previous) => ({ ...previous, evidence: { ...previous.evidence, [ticker]: value } }));
+  }
+
   const quotes = desk.data?.quotes ?? {};
-  const add = (t: string) => setBasket((b) => addItem(b, t));
+  const add = (ticker: string) => setBasket((previous) => ({ ...previous, items: addItem(previous.items, ticker) }));
+  const hasDraft = Boolean(basket.items.length || basket.title || basket.note || draft);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
-      <header className="flex items-center justify-between gap-3 border-b border-[#f0e3b0] bg-white px-5 py-3">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Logo size={30} />
-          <span className="font-semibold tracking-tight">Agent Baskets</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <AgentIdBadge />
-          <ConnectButton />
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e3b0] bg-white px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/" className="flex items-center gap-2.5"><Logo size={30} /><span className="font-semibold">Agent Baskets</span></Link>
+          <Link href="/explore" className="text-sm underline">Recent baskets</Link>
         </div>
+        <div className="flex items-center gap-2"><AgentIdBadge /><ConnectButton /></div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1200px] flex-1 items-start gap-4 p-4 md:grid-cols-[1fr_360px]">
-        <section className="rounded-[28px] bg-white p-6 ring-1 ring-[#f0e3b0]">
-          <div className="flex items-baseline justify-between">
-            <h1 className="text-xl font-semibold tracking-tight">Feed</h1>
-            {desk.isFetching && !desk.isPending ? <span className="text-xs text-[#8e8a76]">Refreshing…</span> : null}
-          </div>
-          <div className="mt-4">
-            <SourcePicker mode={mode} handles={handles} onMode={setMode} onHandles={setHandles} />
-          </div>
-
-          {desk.data?.sample ? (
-            <p className="mt-4 rounded-2xl bg-[#fff8dc] px-4 py-3 text-xs text-[#7a5a00] ring-1 ring-[#f0e3b0]">
-              Showing <b>sample posts</b>: the X API is not connected yet. Prices marked “sample” are placeholders until bStocks
-              addresses are verified.
-            </p>
-          ) : null}
-
+      <main className="mx-auto grid w-full max-w-[1200px] flex-1 items-start gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_390px]">
+        <section className="min-w-0 rounded-[28px] bg-white p-4 ring-1 ring-[#f0e3b0] sm:p-6">
+          <h1 className="text-xl font-semibold tracking-tight">Feed</h1>
+          <div className="mt-4"><SourcePicker mode={mode} handles={handles} onMode={(next) => { setMode(next); setExcludedPosts([]); }}
+            onHandles={(next) => { setHandles(next); setExcludedPosts([]); }} /></div>
+          {desk.data?.sample && <p className="mt-4 rounded-xl bg-[#fff8dc] p-3 text-xs">Showing sample posts for preview.</p>}
           <div className="mt-2">
-            {desk.isPending ? (
-              <FeedSkeleton />
-            ) : desk.isError || desk.data?.status === "error" ? (
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                <span>Couldn&apos;t load posts from X. {desk.data?.message ? <span className="text-xs">({desk.data.message})</span> : null}</span>
-                <button type="button" onClick={() => desk.refetch()} className="rounded-full bg-white px-3 py-1 text-xs font-semibold ring-1 ring-rose-200">
-                  Retry
-                </button>
+            {desk.isPending ? <FeedSkeleton /> : desk.isError || desk.data?.status === "error" ? (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+                <span>Couldn&apos;t load X posts. You can still edit a basket.</span>
+                <button type="button" onClick={() => void desk.refetch()} className="underline">Retry</button>
               </div>
-            ) : desk.data && desk.data.posts.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[#6b6a63]">
-                {desk.data.message ??
-                  (mode === "following" ? "No recent posts from these accounts." : "No recent posts mention a supported stock.")}
-              </p>
-            ) : desk.data ? (
-              <Feed posts={desk.data.posts} quotes={quotes} sample={desk.data.sample} onAdd={add} />
-            ) : null}
+            ) : desk.data.posts.length === 0 ? (
+              <p className="py-10 text-center text-sm text-[#6b6a63]">{desk.data.message ??
+                (mode === "following" ? "No recent posts from these accounts." : "No recent posts mention a supported stock.")}</p>
+            ) : <Feed posts={desk.data.posts} quotes={quotes} sample={desk.data.sample} onAdd={add} excluded={excludedPosts}
+              onSelect={(id) => setExcludedPosts((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id])} />}
           </div>
         </section>
 
-        <aside className="flex flex-col gap-4 rounded-[28px] bg-white p-6 ring-1 ring-[#f0e3b0] md:sticky md:top-4">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">Your basket</h2>
-            <p className="mt-1 text-sm text-[#6b6a63]">Tap a $TICKER in the feed to add it, or let your agent draft one. You review every pick before anything is published.</p>
-          </div>
-          {draft ? (
-            <DraftPanel
-              draft={draft}
-              quotes={quotes}
-              onUse={(items) => {
-                setBasket(items);
-                setNote(draft.source === "agent" ? draft.note : "");
-                setDraft(null);
-              }}
-              onDiscard={() => setDraft(null)}
-            />
-          ) : (
-            <DraftButton posts={desk.data?.posts ?? []} onDraft={setDraft} />
+        <aside className="flex min-w-0 flex-col gap-4 rounded-[28px] bg-white p-4 ring-1 ring-[#f0e3b0] sm:p-6">
+          <h2 className="text-xl font-semibold tracking-tight">Your basket</h2>
+          {from && (
+            <div className="space-y-2 rounded-xl bg-[#fff8dc] p-3 text-sm" aria-live="polite">
+              {incoming.isPending ? <p>Loading basket #{from.id}…</p> : incoming.isError ? (
+                <div><p>{incoming.error.message}</p><button type="button" className="underline" onClick={() => void incoming.refetch()}>Retry</button></div>
+              ) : incoming.data.positions.some((position) => !position.ticker) ? <p>This basket contains an asset outside the current Desk catalog.</p> : (
+                <>
+                  <p className="break-words"><b>{incoming.data.title}</b>. Load its original weights and sources.</p>
+                  <button type="button" className="font-semibold underline" onClick={() => importBasket(incoming.data)}>
+                    {hasDraft ? "Replace my draft with this basket" : "Load allocation into Desk"}
+                  </button>
+                </>
+              )}
+              <button type="button" className="ml-3 underline" onClick={() => router.replace("/desk", { scroll: false })}>Dismiss</button>
+            </div>
           )}
-          <BasketRail items={basket} quotes={quotes} onChange={setBasket} />
-          <AgentIdGate action="publish baskets">
-            <PublishButton items={basket} note={note} onNote={setNote} />
-          </AgentIdGate>
+          {imported && !from && <p role="status" className="text-sm">Basket #{imported} opened in the Desk.</p>}
+          {basket.parent && <Link className="w-fit text-sm underline" href={basketPath(basket.parent.address, basket.parent.id)}>Based on basket #{basket.parent.id}</Link>}
+          <div className="flex flex-wrap gap-2" aria-label="Add a stock">
+            {BSTOCKS.map((stock) => <button key={stock.ticker} type="button" onClick={() => add(stock.ticker)}
+              disabled={basket.items.some((item) => item.ticker === stock.ticker)}
+              className="rounded-full bg-[#fff3c4] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
+              Add ${stock.ticker}
+            </button>)}
+          </div>
+          {draft ? <DraftPanel draft={draft} quotes={quotes} onDiscard={() => setDraft(null)} onUse={(items) => {
+            const evidence = Object.fromEntries(draft.reasons.map((reason) => [reason.ticker, {
+              reason: reason.why, sourcePostId: reason.postId.startsWith("x:") ? reason.postId.slice(2) : "",
+            }]));
+            setBasket({ ...emptyDraft, items, title: basket.title, note: draft.note, evidence, sample: draft.source === "sample" });
+            setDraft(null);
+          }} /> : <DraftButton posts={desk.data?.posts.filter((post) => !excludedPosts.includes(post.id)) ?? []} mode={mode} handles={handles} sample={Boolean(desk.data?.sample)} onDraft={setDraft} />}
+          {basket.sample && (
+            <div className="space-y-2 rounded-xl bg-[#fff8dc] p-3 text-sm">
+              <p>This sample draft is for preview.</p>
+              <button type="button" className="font-semibold underline" onClick={() => setBasket(emptyDraft)}>Start a manual basket</button>
+            </div>
+          )}
+          <BasketRail items={basket.items} quotes={quotes} onChange={changeItems} renderEvidence={(ticker) => (
+            <PositionEvidence ticker={ticker} evidence={basket.evidence[ticker] ?? emptyEvidence} onChange={(value) => editEvidence(ticker, value)} />
+          )} />
+          {basket.items.length > 0 && (
+            <>
+              <label className="flex flex-col gap-1 text-sm">
+                <span>Basket title <small className="text-[#6b6a63]">{byteLength(basket.title)}/{TITLE_MAX_BYTES}</small></span>
+                <input value={basket.title} maxLength={256} onChange={(event) => setBasket({ ...basket, title: event.target.value })} className={field} />
+              </label>
+              <label className="flex flex-col gap-1 text-sm">
+                <span>Public note <small className="text-[#6b6a63]">{byteLength(basket.note)}/{NOTE_MAX_BYTES}</small></span>
+                <textarea value={basket.note} maxLength={1000} rows={2} onChange={(event) => setBasket({ ...basket, note: event.target.value })} className={field} />
+              </label>
+            </>
+          )}
+          <AgentIdGate action="publish baskets"><PublishButton draft={basket} /></AgentIdGate>
         </aside>
       </main>
       <RiskNotice className="mx-auto w-full max-w-[1200px] px-5 pb-6" />
     </div>
+  );
+}
+
+function PositionEvidence({ ticker, evidence, onChange }: { ticker: string; evidence: Evidence; onChange: (value: Evidence) => void }) {
+  const citation = sourceLink(evidence.sourcePostId.trim());
+  return (
+    <details className="text-xs">
+      <summary className="cursor-pointer text-[#6b6a63]">{ticker} rationale and source{evidence.reason && !evidence.sourcePostId ? " · Author entry" : ""}</summary>
+      <div className="mt-2 space-y-2">
+        <label className="block">
+          Rationale ({byteLength(evidence.reason)}/{REASON_MAX_BYTES})
+          <textarea aria-label={`${ticker} rationale`} className={field} rows={2} value={evidence.reason} maxLength={500}
+            onChange={(event) => onChange({ ...evidence, reason: event.target.value })} />
+        </label>
+        <label className="block">
+          X post ID {citation && <a className="underline" href={citation} target="_blank" rel="noreferrer">Open post</a>}
+          <input aria-label={`${ticker} X post ID`} inputMode="numeric" className={field} value={evidence.sourcePostId} maxLength={24}
+            onChange={(event) => onChange({ ...evidence, sourcePostId: event.target.value })} />
+        </label>
+      </div>
+    </details>
   );
 }

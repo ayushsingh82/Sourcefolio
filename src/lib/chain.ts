@@ -1,65 +1,34 @@
-import { bsc } from "wagmi/chains";
+import { getAddress, isAddress, parseAbi, type Address } from "viem";
+import { bsc } from "viem/chains";
+import catalog from "@/lib/bscCatalog.json";
 
-// MOCK for now. Shikhar replaces this with the real addresses and ABIs.
+export { basketsAbi } from "@/lib/agentBasketsAbi";
 export const chain = bsc;
+export const rpcUrl = process.env.NEXT_PUBLIC_BSC_RPC_URL;
+const localRpc = /^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(rpcUrl ?? "");
+const localRegistry = process.env.NEXT_PUBLIC_LOCAL_AGENT_ID_ADDRESS;
+export const AGENT_ID_ADDRESS = localRpc && localRegistry && isAddress(localRegistry)
+  ? getAddress(localRegistry)
+  : getAddress(catalog.agentId);
+export const agentIdAbi = parseAbi(["function balanceOf(address holder) view returns (uint256)"]);
 
-// SPACE ID Agent ID (ERC-721, non-transferable). Real address from the hackathon announcement.
-export const AGENT_ID_ADDRESS = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f" as const;
+function configuredAddress(value: string | undefined): Address | undefined {
+  return value && isAddress(value, { strict: false }) ? getAddress(value) : undefined;
+}
 
-// Our contract. Not deployed yet; set NEXT_PUBLIC_BASKETS_ADDRESS after deploy.
-export const BASKETS_ADDRESS = (process.env.NEXT_PUBLIC_BASKETS_ADDRESS ?? "") as `0x${string}` | "";
+export const BASKETS_ADDRESS = configuredAddress(process.env.NEXT_PUBLIC_BASKETS_ADDRESS);
+const readableContracts = (process.env.NEXT_PUBLIC_READABLE_BASKETS_ADDRESSES ?? "")
+  .split(",").flatMap((entry) => configuredAddress(entry.trim()) ?? []);
+export function configuredBasket(value: string): Address | undefined {
+  const address = configuredAddress(value);
+  return address && (address === BASKETS_ADDRESS || readableContracts.includes(address)) ? address : undefined;
+}
 
-export const agentIdAbi = [
-  {
-    type: "function",
-    name: "balanceOf",
-    stateMutability: "view",
-    inputs: [{ name: "owner", type: "address" }],
-    outputs: [{ name: "", type: "uint256" }],
-  },
-] as const;
+export function parseBasketId(value: string): bigint | null {
+  if (!/^[1-9][0-9]{0,77}$/.test(value)) return null;
+  const id = BigInt(value);
+  return id < 1n << 256n ? id : null;
+}
 
-// AgentBaskets ABI, from the interface in 07-nextjs-architecture.md.
-// Shikhar: replace with the compiled ABI once the contract is final.
-export const basketsAbi = [
-  {
-    type: "function",
-    name: "publish",
-    stateMutability: "nonpayable",
-    inputs: [
-      { name: "tokens", type: "address[]" },
-      { name: "weightsBps", type: "uint16[]" },
-      { name: "note", type: "string" },
-    ],
-    outputs: [{ name: "id", type: "uint256" }],
-  },
-  {
-    type: "function",
-    name: "copy",
-    stateMutability: "nonpayable",
-    inputs: [{ name: "id", type: "uint256" }],
-    outputs: [{ name: "newId", type: "uint256" }],
-  },
-  {
-    type: "event",
-    name: "BasketPublished",
-    inputs: [
-      { name: "id", type: "uint256", indexed: true },
-      { name: "author", type: "address", indexed: true },
-      { name: "tokens", type: "address[]", indexed: false },
-      { name: "weightsBps", type: "uint16[]", indexed: false },
-      { name: "note", type: "string", indexed: false },
-    ],
-  },
-  {
-    type: "event",
-    name: "BasketCopied",
-    inputs: [
-      { name: "id", type: "uint256", indexed: true },
-      { name: "copier", type: "address", indexed: true },
-      { name: "newId", type: "uint256", indexed: true },
-    ],
-  },
-] as const;
-
-export const explorerTx = (hash: string) => `https://bscscan.com/tx/${hash}`;
+export const basketPath = (address: string, id: bigint | string) => `/basket/${address.toLowerCase()}/${id}`;
+export const explorerTx = (hash: string) => localRpc ? null : `https://bscscan.com/tx/${hash}`;

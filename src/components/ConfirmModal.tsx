@@ -28,8 +28,9 @@ export function ConfirmModal({
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
 
+  useEffect(() => { dialog.current?.focus(); }, []);
+
   useEffect(() => {
-    dialog.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busy) onClose();
     };
@@ -54,7 +55,7 @@ export function ConfirmModal({
         {children}
         <label className="flex items-start gap-2 text-sm text-[#3d3a2c]">
           <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 accent-[#F0B90B]" />
-          I checked every stock, weight and the note. My wallet will ask me to sign, and nothing is sent until I do.
+          I reviewed this action and the network fee. I’ll confirm in my wallet.
         </label>
         {blockedReason ? <p className="rounded-2xl bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">{blockedReason}</p> : null}
         <div className="flex gap-2">

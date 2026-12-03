@@ -1,124 +1,54 @@
 "use client";
 
-import { useState } from "react";
-import { encodeFunctionData, formatEther, parseEventLogs } from "viem";
-import { useConnection, useEstimateGas, useGasPrice, useSimulateContract, useWriteContract } from "wagmi";
 import Link from "next/link";
-import type { BasketItem } from "@/lib/basket";
-import { basketsAbi, chain } from "@/lib/chain";
-import { short } from "@/lib/agentId";
-import { buildPublish, NOTE_MAX_BYTES, noteBytes } from "@/lib/publish";
-import { BSTOCK_BY_TICKER } from "@/lib/bstocks";
-import { ConfirmModal } from "@/components/ConfirmModal";
-import { TxStatus, txErrorMessage } from "@/components/TxStatus";
+import { isAddressEqual, parseEventLogs } from "viem";
+import { useConnection } from "wagmi";
+import { BASKETS_ADDRESS, basketPath, basketsAbi } from "@/lib/chain";
+import { buildPublish, type BasketDraft } from "@/lib/publish";
+import { sourceLink } from "@/lib/evidence";
+import { WalletAction } from "@/components/WalletAction";
 
-/**
- * Publish the basket under the user's Agent ID: review screen first, then the
- * user's own wallet signs `publish(tokens, weightsBps, note)`. Wrap in AgentIdGate.
- */
-export function PublishButton({ items, note, onNote }: { items: BasketItem[]; note: string; onNote: (n: string) => void }) {
-  const [open, setOpen] = useState(false);
+export function PublishButton({ draft }: { draft: BasketDraft }) {
   const { address: account } = useConnection();
-  const built = buildPublish(items, note);
-  const ready = built.ok;
-
-  // Dry-run the call first so a revert (no Agent ID, bad weights) shows here, not after signing.
-  const sim = useSimulateContract({
-    address: ready ? built.address : undefined,
-    abi: basketsAbi,
-    functionName: "publish",
-    args: ready ? built.args : undefined,
-    account,
-    chainId: chain.id,
-    query: { enabled: open && ready && Boolean(account) },
-  });
-  const gas = useEstimateGas({
-    to: ready ? built.address : undefined,
-    data: ready ? encodeFunctionData({ abi: basketsAbi, functionName: "publish", args: built.args }) : undefined,
-    account,
-    chainId: chain.id,
-    query: { enabled: open && ready && Boolean(account) && sim.isSuccess },
-  });
-  const gasPrice = useGasPrice({ chainId: chain.id, query: { enabled: open && ready } });
-  const fee = gas.data && gasPrice.data ? formatEther(gas.data * gasPrice.data) : null;
-
-  const write = useWriteContract();
-  const blocked = !ready ? built.reason : sim.isError ? txErrorMessage(sim.error) : sim.isPending ? "Checking the transaction…" : null;
+  const target = BASKETS_ADDRESS;
+  if (!target || !account) return <p className="rounded-2xl bg-[#fff8dc] p-4 text-sm">Publishing opens when the basket contract and wallet are connected.</p>;
+  const built = buildPublish(draft);
 
   return (
-    <>
-      <button
-        type="button"
-        disabled={items.length === 0}
-        onClick={() => {
-          write.reset();
-          setOpen(true);
-        }}
-        className="w-full rounded-full bg-[#F0B90B] px-5 py-3 text-sm font-semibold text-[#17171a] transition-colors hover:bg-[#e0ab00] disabled:opacity-50"
-      >
-        Publish under my Agent ID
-      </button>
-
-      {open ? (
-        <ConfirmModal
-          title="Publish this basket onchain"
-          confirmLabel="Sign and publish"
-          busy={write.isPending}
-          blockedReason={write.data ? "Already sent. Close this window to publish another basket." : blocked}
-          onConfirm={() => sim.data && write.mutate(sim.data.request)}
-          onClose={() => setOpen(false)}
-        >
-          <ul className="flex flex-col divide-y divide-[#f3ecd0] rounded-2xl ring-1 ring-[#f0e3b0]">
-            {items.map((it) => {
-              const addr = BSTOCK_BY_TICKER.get(it.ticker)?.address;
-              return (
-                <li key={it.ticker} className="flex items-center justify-between px-3 py-2 text-sm">
-                  <span>
-                    <b>${it.ticker}</b>{" "}
-                    <span className="font-mono text-xs text-[#8e8a76]">{addr ? short(addr) : "address not verified"}</span>
-                  </span>
-                  <span className="font-mono font-semibold tabular-nums">{it.pct}%</span>
-                </li>
-              );
-            })}
-          </ul>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="flex justify-between text-xs text-[#6b6a63]">
-              <span>Note (public, stored onchain)</span>
-              <span className={noteBytes(note) > NOTE_MAX_BYTES ? "text-rose-600" : ""}>
-                {noteBytes(note)}/{NOTE_MAX_BYTES}
-              </span>
-            </span>
-            <textarea
-              value={note}
-              onChange={(e) => onNote(e.target.value)}
-              rows={2}
-              disabled={write.isPending || Boolean(write.data)}
-              className="resize-none rounded-2xl bg-[#fffdf5] px-3 py-2 ring-1 ring-[#f0e3b0] outline-none focus:ring-[#F0B90B]"
-            />
-          </label>
-          <dl className="grid grid-cols-2 gap-y-1 text-xs text-[#6b6a63]">
-            <dt>Network</dt>
-            <dd className="text-right">BNB Smart Chain</dd>
-            <dt>Moves funds</dt>
-            <dd className="text-right">No. This only records the basket.</dd>
-            <dt>Network fee</dt>
-            <dd className="text-right">{fee ? `≈ ${Number(fee).toFixed(6)} BNB` : ready ? "Estimating…" : "-"}</dd>
-          </dl>
-          <TxStatus
-            hash={write.data}
-            writeError={write.error}
-            onConfirmed={(receipt) => {
-              const [ev] = parseEventLogs({ abi: basketsAbi, eventName: "BasketPublished", logs: receipt.logs });
-              return ev ? (
-                <Link href={`/basket/${ev.args.id}`} className="font-semibold underline-offset-2 hover:underline">
-                  Basket #{ev.args.id.toString()} is live. Open its page →
-                </Link>
-              ) : null;
-            }}
-          />
-        </ConfirmModal>
-      ) : null}
-    </>
+    <WalletAction
+      key={`${account}:${target}`}
+      account={account}
+      target={target}
+      actionId="publish"
+      data={built.ok ? built.data : undefined}
+      reason={built.ok ? undefined : built.reason}
+      title="Publish this basket onchain"
+      label="Publish under my Agent ID"
+      confirmLabel="Sign and publish"
+      result={(receipt) => {
+        const log = parseEventLogs({ abi: basketsAbi, eventName: "BasketPublished", logs: receipt.logs })
+          .find((entry) => isAddressEqual(entry.address, target) && isAddressEqual(entry.args.author, account));
+        return log ? <Link className="font-semibold underline" href={basketPath(target, log.args.id)}>Open published basket #{log.args.id.toString()}</Link> : null;
+      }}
+    >
+      <div>
+        <p className="break-words font-semibold">{draft.title.trim()}</p>
+        {draft.note.trim() && <p className="mt-1 break-words text-sm">{draft.note.trim()}</p>}
+        {draft.parent && <p className="mt-1 text-xs">Based on basket #{draft.parent.id}</p>}
+      </div>
+      <ul className="space-y-2 rounded-2xl bg-[#fff8dc] p-3 text-sm">
+        {draft.items.map((item) => {
+          const evidence = draft.evidence[item.ticker];
+          const link = sourceLink(evidence?.sourcePostId.trim() ?? "");
+          return (
+            <li key={item.ticker} className="break-words">
+              <b>${item.ticker}</b> · {item.pct}%
+              {evidence?.reason && <p>{evidence.reason}</p>}
+              {link && <a href={link} target="_blank" rel="noreferrer" className="underline">Source post</a>}
+            </li>
+          );
+        })}
+      </ul>
+    </WalletAction>
   );
 }

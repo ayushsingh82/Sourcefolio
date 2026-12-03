@@ -15,13 +15,20 @@ function ago(iso: string) {
 function Text({ text }: { text: string }) {
   const parts = text.split(/(\$[A-Za-z]{1,6}\b)/g);
   return (
-    <p className="whitespace-pre-line text-[15px] leading-relaxed text-[#17171a]">
+    <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-[#17171a]">
       {parts.map((p, i) => (p.startsWith("$") ? <b key={i} className="text-[#7a5a00]">{p}</b> : p))}
     </p>
   );
 }
 
-function PostCard({ post, quotes, sample, onAdd }: { post: Post; quotes: Record<string, Quote>; sample: boolean; onAdd?: (t: string) => void }) {
+function PostCard({ post, quotes, sample, onAdd, selected, onSelect }: {
+  post: Post;
+  quotes: Record<string, Quote>;
+  sample: boolean;
+  onAdd: (ticker: string) => void;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) {
   return (
     <article className="flex flex-col gap-3 border-b border-[#f3ecd0] py-4 last:border-0">
       <header className="flex items-center gap-2.5 text-sm">
@@ -55,9 +62,13 @@ function PostCard({ post, quotes, sample, onAdd }: { post: Post; quotes: Record<
           ))}
         </div>
       ) : null}
-      <p className="text-xs text-[#8e8a76]">
-        {post.likes.toLocaleString("en-US")} likes · {post.reposts.toLocaleString("en-US")} reposts · {post.replies.toLocaleString("en-US")} replies
-      </p>
+      {post.tickers.length > 0 && (
+        <label className="flex w-fit items-center gap-2 text-xs text-[#6b6a63]">
+          <input type="checkbox" aria-label={`Include @${post.author.handle} post in draft`} checked={selected}
+            onChange={() => onSelect(post.id)} className="accent-[#F0B90B]" />
+          Include in draft
+        </label>
+      )}
     </article>
   );
 }
@@ -84,16 +95,20 @@ export function Feed({
   quotes,
   sample,
   onAdd,
+  excluded,
+  onSelect,
 }: {
   posts: Post[];
   quotes: Record<string, Quote>;
   sample: boolean;
-  onAdd?: (ticker: string) => void;
+  onAdd: (ticker: string) => void;
+  excluded: string[];
+  onSelect: (id: string) => void;
 }) {
   return (
     <div className="flex flex-col">
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} quotes={quotes} sample={sample} onAdd={onAdd} />
+        <PostCard key={p.id} post={p} quotes={quotes} sample={sample} onAdd={onAdd} selected={!excluded.includes(p.id)} onSelect={onSelect} />
       ))}
     </div>
   );

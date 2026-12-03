@@ -1,11 +1,12 @@
 import { createConfig, http } from "wagmi";
-import { bsc } from "wagmi/chains";
+import { chain, rpcUrl } from "@/lib/chain";
 import { injected } from "wagmi/connectors";
 
 // Standard wallet connect only. No QR or pairing-code login.
 export const wagmiConfig = createConfig({
-  chains: [bsc],
+  chains: [chain],
   connectors: [injected()],
-  transports: { [bsc.id]: http() },
+  transports: { [chain.id]: http(rpcUrl, { timeout: 10000 }) },
+  batch: { multicall: false },
   ssr: true,
 });

@@ -71,48 +71,21 @@ export function AgentIdSection() {
   );
 }
 
-const BASKETS = [
-  { id: "demo", title: "Chips and AI", tickers: [["NVDA", 45], ["MSFT", 30], ["AAPL", 25]] },
-  { id: "demo", title: "Crypto-adjacent", tickers: [["COIN", 50], ["HOOD", 30], ["TSLA", 20]] },
-  { id: "demo", title: "Mega caps", tickers: [["AAPL", 40], ["MSFT", 35], ["NVDA", 25]] },
-] as const;
-
 export function Baskets() {
   return (
     <section id="baskets" className={`${wrap} scroll-mt-24 py-20 md:py-28`}>
-      <p className={eyebrow}>Baskets</p>
-      <h2 className={h2}>Published baskets, copied by holders.</h2>
-      <p className="mt-3 max-w-[560px] text-[#55524a]">Illustrative examples. Real baskets appear here once they are published onchain.</p>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {BASKETS.map((b) => (
-          <div key={b.title} className="rounded-[28px] bg-white p-6 ring-1 ring-[#f0e3b0]">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold tracking-tight">{b.title}</h3>
-              <span className="rounded-full bg-[#fff3c4] px-2.5 py-1 text-xs font-semibold text-[#7a5a00]">Example</span>
-            </div>
-            <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#eee]">
-              {b.tickers.map(([t, w], i) => (
-                <span key={t} style={{ width: `${w}%` }} className={["bg-[#F0B90B]", "bg-[#17171a]", "bg-[#fadf7a]"][i]} />
-              ))}
-            </div>
-            <ul className="mt-4 space-y-2">
-              {b.tickers.map(([t, w]) => (
-                <li key={t} className="flex justify-between text-sm"><span className="font-semibold">${t}</span><span className="text-[#6b6a63]">{w}%</span></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <h2 className={h2}>Read an allocation and its sources.</h2>
+      <p className="mt-3 max-w-[560px] text-[#55524a]">Open a published basket to see its exact weights, rationale and cited posts.</p>
+      <Link className="mt-5 inline-block rounded-full bg-[#17171a] px-5 py-3 font-semibold text-[#F0B90B]" href="/explore">Browse recent baskets</Link>
     </section>
   );
 }
 
 const SAFETY = [
-  "You confirm every publish, copy, approval and buy. The agent never signs.",
-  "Approvals are for the exact amount, never unlimited.",
+  "You confirm every publish and copy in your wallet.",
   "The contract has no owner, no admin, no fees, no pause and holds no funds.",
   "No QR or pairing-code login, no stored sessions, and we never ask for keys or seed phrases.",
-  "Contract source is open and verified on BscScan.",
+
 ] as const;
 
 export function Safety() {
@@ -137,7 +110,7 @@ export function Safety() {
 const FAQ = [
   ["Do I need an Agent ID?", "To publish or copy a basket, yes. You can browse and draft without one. Claim yours in the Binance App under Wallet."],
   ["Does the agent trade for me?", "No. The agent only drafts a basket. Every action that writes onchain or moves assets needs your confirmation in your wallet."],
-  ["Which stocks can I use?", "Tokenized stocks on BNB Smart Chain. What you can buy depends on your region and on each token's eligibility rules."],
+  ["Which stocks can I include?", "The first catalog includes NVIDIA, Tesla, Apple and Amazon bStocks on BNB Smart Chain."],
   ["Is this financial advice?", "No. Drafts can be wrong, tokenized stocks are volatile, and you can lose money."],
 ] as const;
 
@@ -179,6 +152,7 @@ export function Footer() {
   return (
     <footer className={`${wrap} pb-12 pt-6`}>
       <div className="flex items-center gap-2.5"><Logo size={28} /><span className="font-semibold tracking-tight">Agent Baskets</span></div>
+      <Link href="/about" className="mt-4 inline-block text-sm underline">Agent ID and contract details</Link>
       <RiskNotice className="mt-4 max-w-[760px]" />
     </footer>
   );

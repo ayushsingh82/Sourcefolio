@@ -1,10 +1,9 @@
-// Basket weights in whole percent. Every function returns a basket whose
-// weights are integers >= MIN_PCT that add up to exactly 100, so the UI can
-// never show (or publish) a basket that isn't 100%.
+// Store percentages in the Desk and do allocation arithmetic in basis points.
 
-export const MAX_ITEMS = 10; // the contract allows 1 to 10 tokens
-export const MIN_PCT = 1;
+export const MAX_ITEMS = 4;
+export const MIN_PCT = 0.01;
 export const TOTAL = 100;
+export const toBps = (pct: number) => Math.round(pct * 100);
 
 export type BasketItem = { ticker: string; pct: number };
 
@@ -12,7 +11,7 @@ export type BasketItem = { ticker: string; pct: number };
  * Split `total` across `weights` proportionally, every slot at least `min`,
  * integers only, exact sum (largest-remainder rounding).
  */
-export function scaleTo(weights: number[], total: number, min = MIN_PCT): number[] {
+export function scaleTo(weights: number[], total: number, min = 1): number[] {
   const n = weights.length;
   if (n === 0) return [];
   const rest = total - n * min;
@@ -31,11 +30,11 @@ export function scaleTo(weights: number[], total: number, min = MIN_PCT): number
   return out.map((x) => x + min);
 }
 
-const rebuild = (tickers: string[], pcts: number[]): BasketItem[] => tickers.map((ticker, i) => ({ ticker, pct: pcts[i] }));
+const rebuild = (tickers: string[], pcts: number[]): BasketItem[] => tickers.map((ticker, i) => ({ ticker, pct: pcts[i] / 100 }));
 
 export function evenSplit(tickers: string[]): BasketItem[] {
   const list = [...new Set(tickers)].slice(0, MAX_ITEMS);
-  return rebuild(list, scaleTo(list.map(() => 1), TOTAL));
+  return rebuild(list, scaleTo(list.map(() => 1), toBps(TOTAL)));
 }
 
 /** Add a ticker at an equal share; the others shrink proportionally. */
@@ -49,7 +48,7 @@ export function addItem(items: BasketItem[], ticker: string): BasketItem[] {
 /** Remove a ticker; its weight goes back to the others proportionally. */
 export function removeItem(items: BasketItem[], ticker: string): BasketItem[] {
   const rest = items.filter((i) => i.ticker !== ticker);
-  return rebuild(rest.map((i) => i.ticker), scaleTo(rest.map((i) => i.pct), TOTAL));
+  return rebuild(rest.map((i) => i.ticker), scaleTo(rest.map((i) => i.pct), toBps(TOTAL)));
 }
 
 /** Pin one ticker to `pct`; the others share what's left in their current ratio. */
@@ -58,11 +57,11 @@ export function setWeight(items: BasketItem[], ticker: string, pct: number): Bas
   if (idx < 0) return items;
   if (items.length === 1) return [{ ticker, pct: TOTAL }];
   const others = items.filter((_, i) => i !== idx);
-  const max = TOTAL - others.length * MIN_PCT;
-  const pinned = Math.min(max, Math.max(MIN_PCT, Math.round(pct)));
-  const scaled = scaleTo(others.map((o) => o.pct), TOTAL - pinned);
+  const max = toBps(TOTAL) - others.length;
+  const pinned = Math.min(max, Math.max(1, toBps(pct)));
+  const scaled = scaleTo(others.map((o) => o.pct), toBps(TOTAL) - pinned);
   let k = 0;
-  return items.map((it, i) => (i === idx ? { ticker, pct: pinned } : { ticker: it.ticker, pct: scaled[k++] }));
+  return items.map((it, i) => (i === idx ? { ticker, pct: pinned / 100 } : { ticker: it.ticker, pct: scaled[k++] / 100 }));
 }
 
 /** null if the basket is publishable, else the reason it isn't. */
@@ -74,11 +73,10 @@ export function validateBasket(items: BasketItem[], allowed: Set<string>): strin
     if (!allowed.has(it.ticker)) return `${it.ticker} is not a supported bStock.`;
     if (seen.has(it.ticker)) return `${it.ticker} is in the basket twice.`;
     seen.add(it.ticker);
-    if (!Number.isInteger(it.pct) || it.pct < MIN_PCT) return `${it.ticker} needs at least ${MIN_PCT}%.`;
+    if (!Number.isFinite(it.pct) || it.pct < MIN_PCT || toBps(it.pct) / 100 !== it.pct) {
+      return `${it.ticker} needs a weight of at least ${MIN_PCT}% with at most two decimal places.`;
+    }
   }
-  const sum = items.reduce((s, i) => s + i.pct, 0);
-  return sum === TOTAL ? null : `Weights add up to ${sum}%, not 100%.`;
+  const sum = items.reduce((total, item) => total + toBps(item.pct), 0);
+  return sum === toBps(TOTAL) ? null : `Weights add up to ${sum / 100}%, expected 100%.`;
 }
-
-/** Weights in basis points for the contract (sum 10,000). */
-export const toBps = (items: BasketItem[]) => items.map((i) => i.pct * 100);

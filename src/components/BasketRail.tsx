@@ -9,15 +9,17 @@ export function BasketRail({
   items,
   quotes,
   onChange,
+  renderEvidence,
 }: {
   items: BasketItem[];
   quotes: Record<string, Quote>;
   onChange: (items: BasketItem[]) => void;
+  renderEvidence: (ticker: string) => React.ReactNode;
 }) {
   if (items.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-[#f0e3b0] px-4 py-6 text-center text-xs text-[#8e8a76]">
-        Nothing picked yet. Tap a $TICKER in the feed, or let your agent draft a basket.
+        Choose a stock above or draft from the feed.
       </p>
     );
   }
@@ -31,7 +33,7 @@ export function BasketRail({
             <div className="flex items-center justify-between gap-2">
               <TickerChip ticker={it.ticker} quote={quotes[it.ticker]} />
               <span className="flex items-center gap-2">
-                <span className="w-10 text-right font-mono text-sm font-semibold tabular-nums">{it.pct}%</span>
+                <span className="min-w-12 text-right font-mono text-sm font-semibold tabular-nums">{it.pct}%</span>
                 <button
                   type="button"
                   aria-label={`Remove ${it.ticker}`}
@@ -46,13 +48,14 @@ export function BasketRail({
               type="range"
               min={MIN_PCT}
               max={max}
-              step={1}
+              step={MIN_PCT}
               value={it.pct}
               disabled={items.length === 1}
               aria-label={`${it.ticker} weight`}
               onChange={(e) => onChange(setWeight(items, it.ticker, Number(e.target.value)))}
               className="w-full accent-[#F0B90B] disabled:opacity-40"
             />
+            {renderEvidence(it.ticker)}
           </li>
         ))}
       </ul>

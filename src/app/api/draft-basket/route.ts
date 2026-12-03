@@ -1,49 +1,88 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { cleanPosts, DraftError, DraftInput, draftWithAgent, sampleDraft } from "@/lib/draft";
+import { z } from "zod";
+import { DraftError, draftWithAgent, sampleDraft } from "@/lib/draft";
+import { deskFeed } from "@/lib/social";
 
-// POST /api/draft-basket  { posts: [{ id, text, handle, url, likes? }] }
-// Returns a validated draft. No wallet data is sent here or to the model.
+const requestSchema = z.object({
+  mode: z.enum(["following", "cashtags"]),
+  handles: z.array(z.string().max(16)).max(10),
+  postIds: z.array(z.string().regex(/^(?:x:[1-9][0-9]{0,19}|sample:[1-9][0-9]?)$/)).min(1).max(20),
+  sample: z.boolean().optional(),
+});
 
-// Simple per-IP limit: 6 drafts a minute per server instance.
-const hits = new Map<string, number[]>();
+// Per-instance limits supplement the hosted provider's project budget.
+const hits = new Map<string, number>();
+let windowEnds = 0;
+let liveDrafts = 0;
+
 function limited(ip: string): boolean {
   const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > 6;
+  if (now >= windowEnds) {
+    windowEnds = now + 60_000;
+    liveDrafts = 0;
+    hits.clear();
+  }
+  const count = hits.get(ip) ?? 0;
+  if (count >= 6 || hits.size >= 1000) return true;
+  hits.set(ip, count + 1);
+  return false;
+}
+
+async function readDraftBody(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > 4000) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
 }
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (limited(ip)) return Response.json({ error: "Too many drafts. Wait a minute and try again." }, { status: 429 });
+  if (limited(ip)) return Response.json({ error: "Too many drafts. Try again in a minute." }, { status: 429 });
+  const text = await readDraftBody(request).catch(() => "");
+  if (text === null) return Response.json({ error: "Draft request is too large." }, { status: 413 });
 
-  const body: unknown = await request.json().catch(() => null);
-  const parsed = DraftInput.safeParse(body);
-  if (!parsed.success) return Response.json({ error: "Send 1 to 40 posts to draft from." }, { status: 400 });
-
-  const posts = cleanPosts(parsed.data);
-  if (posts.length === 0) {
-    return Response.json({ error: "None of these posts mention a supported stock." }, { status: 422 });
+  let body: unknown;
+  try { body = JSON.parse(text); } catch { body = null; }
+  const parsed = requestSchema.safeParse(body);
+  if (!parsed.success) return Response.json({ error: "Choose 1 to 20 posts from the feed." }, { status: 400 });
+  const { mode, handles, postIds, sample } = parsed.data;
+  const feed = await deskFeed(mode, handles, sample);
+  if (feed.status === "error" || (feed.status === "not_configured" && !feed.sample)) {
+    return Response.json({ error: "The X feed is unavailable. You can still build a basket by hand." }, { status: 503 });
+  }
+  const ids = new Set(postIds);
+  const posts = feed.posts.filter((post) => ids.has(post.id) && post.tickers.length > 0);
+  if (posts.length !== ids.size) {
+    return Response.json({ error: "Some selected posts are missing from the current feed. Refresh and try again." }, { status: 422 });
   }
 
+  if (feed.sample) return Response.json({ draft: sampleDraft(posts) });
   if (!process.env.ANTHROPIC_API_KEY) {
-    const likes = new Map(parsed.data.posts.map((p) => [p.id, p.likes ?? 0]));
-    return Response.json({ draft: sampleDraft(posts, likes) });
+    return Response.json({ error: "Agent drafting is unavailable. You can still build a basket by hand." }, { status: 503 });
   }
+  if (liveDrafts >= 30) return Response.json({ error: "The agent is busy. Try again in a minute." }, { status: 429 });
+  liveDrafts++;
 
   try {
     return Response.json({ draft: await draftWithAgent(posts) });
-  } catch (e) {
-    if (e instanceof DraftError) return Response.json({ error: e.message }, { status: 422 });
-    if (e instanceof Anthropic.RateLimitError) {
-      return Response.json({ error: "The agent is busy. Try again in a minute." }, { status: 503 });
+  } catch (error) {
+    if (error instanceof DraftError) return Response.json({ error: error.message }, { status: 422 });
+    if (error instanceof Anthropic.APIError) {
+      console.error("draft-basket provider status", error.status);
+      return Response.json({ error: "The agent is unavailable right now." }, { status: error.status === 429 ? 503 : 502 });
     }
-    if (e instanceof Anthropic.APIError) {
-      console.error("draft-basket: API error", e.status, e.message);
-      return Response.json({ error: "The agent is unavailable right now." }, { status: 502 });
-    }
-    console.error("draft-basket:", e);
+    console.error("draft-basket failed", error instanceof Error ? error.name : "unknown");
     return Response.json({ error: "Drafting failed." }, { status: 500 });
   }
 }

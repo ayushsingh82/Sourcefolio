@@ -37,6 +37,7 @@ export function SourcePicker({
     <button
       type="button"
       onClick={() => onMode(m)}
+      aria-pressed={mode === m}
       className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${mode === m ? "bg-[#17171a] text-[#F0B90B]" : "text-[#6b6a63] hover:bg-black/5"}`}
     >
       {label}
