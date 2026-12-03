@@ -16,6 +16,17 @@ node contracts/script/export-abi.mjs --check
 
 `pnpm contracts:abi` builds the Solidity source and updates the app’s generated ABI. Its check can run after `forge build --root contracts` without changing files.
 
+## Test against BSC state
+
+```sh
+forge test --root contracts --fork-url "https://bsc-dataseed.bnbchain.org" \
+  --fork-block-number 137255103 --match-contract BscForkTest -vv
+```
+
+The fork test reads the official registry and four catalog tokens, deploys the project contract within the local fork, and confirms that the real registry rejects an unregistered caller. Use an RPC with historical state for the pinned block. A regular `pnpm contracts:test` run skips this fork test. [BNB Chain RPC endpoints](https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/)
+
+`pnpm release:test` prints gas from local receipts. In the December 4 run, deployment used 1,890,811 gas, a two-position publication used 239,439, the maximum four-position publication used 981,485, and the first copy used 78,622. The fixture uses a mock registry. Estimate live gas and the network fee in the intended wallet before signing.
+
 ## Test the app with Anvil
 
 Start `anvil --chain-id 56`. In another terminal from the repository root:
@@ -42,6 +53,15 @@ node contracts/script/activity.mjs "$BASKETS_ADDRESS" "$FIRST_BLOCK" "$LAST_BLOC
 `BSC_RPC_URL` optionally selects the RPC. Preflight reads the official registry and token metadata. With a deployment address, it compares the deployed runtime against the compiled artifact with the official registry, then checks all four catalog assets. With a holder address, it checks the holder’s Agent ID balance. The deployment plan creates an unsigned contract creation request with the official registry and exact catalog. Review it in the deployment wallet, authorize deployment there, and verify the source and constructor on BscScan. Retain independent publish and copy receipts.
 
 The scanner reads an inclusive range of confirmed blocks. Add the UTC opening and closing times to include only activity at or after opening and before closing. It checks the successful receipt, exact direct caller and matching contract event, then reports publish, copy and unique-holder counts separately. It records the final block hash so a scan can be reproduced. Reconcile the team's count with the organizer's tally. [Hackathon announcement](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+
+For manual BscScan verification, export the compiler input from the same checkout that generated the deployment transaction:
+
+```sh
+forge verify-contract --root contracts --chain 56 --show-standard-json-input \
+  "$BASKETS_ADDRESS" src/AgentBaskets.sol:AgentBaskets > /tmp/agent-baskets-standard-input.json
+```
+
+The unsigned deployment plan includes the compiler version, EVM version, fully qualified contract name, and constructor arguments. Use its settings with the exported input. [Foundry verification reference](https://foundry-rs.github.io/foundry/forge_verify/verify/struct.VerifyArgs.html)
 
 ## Rehearse a real holder action
 

@@ -114,10 +114,31 @@ contract AgentBasketsTest {
         require(baskets.nextId() == 1);
     }
 
+    function testRejectsZeroWeightAndOversizedNote() public {
+        AgentBaskets.Position[] memory positions = _positions();
+        positions[0].weightBps = 0;
+        positions[1].weightBps = 10_000;
+        vm.expectPartialRevert(AgentBaskets.InvalidPosition.selector);
+        _send(positions, "Zero weight");
+
+        positions[0].weightBps = 6_000;
+        positions[1].weightBps = 4_000;
+        // 94 three-byte characters cross the 280-byte bound even though their count does not.
+        bytes memory note = new bytes(282);
+        for (uint256 index; index < note.length; index += 3) {
+            note[index] = 0xE2;
+            note[index + 1] = 0x82;
+            note[index + 2] = 0xAC;
+        }
+        vm.expectRevert(AgentBaskets.InvalidNote.selector);
+        vm.prank(AUTHOR);
+        baskets.publish(positions, "Long note", string(note), 0);
+    }
+
     function testMaxPayloadUpToFourPositions() public {
         AgentBaskets.Position[] memory positions = new AgentBaskets.Position[](4);
         for (uint256 i; i < positions.length; ++i) {
-            positions[i] = AgentBaskets.Position(tokens[i], 2500, uint64(i + 1), string(new bytes(120)));
+            positions[i] = AgentBaskets.Position(tokens[i], 2500, 123, string(new bytes(120)));
         }
         vm.prank(AUTHOR);
         uint256 id = baskets.publish(positions, string(new bytes(64)), string(new bytes(280)), 0);

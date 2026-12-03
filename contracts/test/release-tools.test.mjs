@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { createPublicClient, createWalletClient, http } from "viem";
+import { createPublicClient, createWalletClient, decodeAbiParameters, http } from "viem";
 import { bsc } from "viem/chains";
 import { readFileSync } from "node:fs";
-import { officialRegistry } from "../script/catalog.mjs";
+import { officialRegistry, tokens } from "../script/catalog.mjs";
 
 const run = promisify(execFile);
 
@@ -50,6 +50,11 @@ test("release checks verify exact wallet actions and count only direct writes in
   const mock = artifact("MockAgentId");
   await chain.request({ method: "anvil_setCode", params: [officialRegistry, mock.deployedBytecode.object] });
   const plan = await script("deployment-plan");
+  assert.equal(plan.verification.contract, "src/AgentBaskets.sol:AgentBaskets");
+  const constructor = artifact("AgentBaskets").abi.find((item) => item.type === "constructor");
+  assert.deepEqual(decodeAbiParameters(constructor.inputs, plan.verification.constructorArguments),
+    [officialRegistry, tokens.map(({ address }) => address)]);
+  assert(plan.transaction.data.endsWith(plan.verification.constructorArguments.slice(2)));
   const registry = await mined(await wallet.sendTransaction({ account: publisher, to: undefined, ...plan.transaction, value: 0n }));
   const forwarding = artifact("ForwardCopy");
   const forwarder = await mined(await wallet.deployContract({ account: publisher, abi: forwarding.abi, bytecode: forwarding.bytecode.object }));
@@ -61,11 +66,20 @@ test("release checks verify exact wallet actions and count only direct writes in
 
   const createFile = join(directory, "publish.json");
   const copyFile = join(directory, "copy.json");
+  const maxFile = join(directory, "max-publish.json");
   await writeFile(createFile, JSON.stringify({
-    kind: "publish", positions: [{ ticker: "NVDA", weightBps: 10_000, sourcePostId: "123", reason: "Isolated release test." }],
+    kind: "publish", positions: [
+      { ticker: "NVDA", weightBps: 6_000, sourcePostId: "123", reason: "Isolated release test." },
+      { ticker: "AMZN", weightBps: 4_000, sourcePostId: "456", reason: "Second cited position." },
+    ],
     title: "Local test", note: "", parentId: "0",
   }));
   await writeFile(copyFile, JSON.stringify({ kind: "copy", id: "1" }));
+  await writeFile(maxFile, JSON.stringify({
+    kind: "publish",
+    positions: tokens.map(({ ticker }) => ({ ticker, weightBps: 2_500, sourcePostId: "123", reason: "x".repeat(120) })),
+    title: "x".repeat(64), note: "x".repeat(280), parentId: "0",
+  }));
 
   async function send(holder, file) {
     const { to, inputData } = await script("holder-proof", registry.contractAddress, holder, file);
@@ -96,7 +110,11 @@ test("release checks verify exact wallet actions and count only direct writes in
     functionName: "copy", args: [registry.contractAddress, 1n],
   }));
   await chain.request({ method: "evm_setNextBlockTimestamp", params: [Number(at + 3n)] });
-  const afterCutoff = await send(publisher, createFile);
+  const afterCutoff = await send(publisher, maxFile);
+  const gas = { deploy: registry.gasUsed, publishTwoPositions: published.receipt.gasUsed,
+    publishMaximumPayload: afterCutoff.receipt.gasUsed, copy: copied.receipt.gasUsed };
+  assert(gas.publishMaximumPayload > gas.publishTwoPositions);
+  t.diagnostic("Local receipt gas used " + JSON.stringify(gas, (_, value) => typeof value === "bigint" ? value.toString() : value));
   const time = (seconds) => new Date(Number(seconds) * 1000).toISOString().replace(".000", "");
   const args = [registry.contractAddress, published.block, afterCutoff.block, time(at), time(at + 3n)];
   const evidence = await script("activity", ...args);

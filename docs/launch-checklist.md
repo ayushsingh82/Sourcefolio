@@ -19,7 +19,7 @@ For a compressed release, protect the public basket link, exact sources and weig
 
 ## December 4 verification
 
-- A fresh pnpm install, lint and production build passed. The generated ABI matched the Foundry artifact. Five Solidity tests covered eligibility, bounds, attribution and duplicate copies.
+- A fresh pnpm install, lint and production build passed. The generated ABI matched the Foundry artifact. Six offline Solidity tests cover eligibility, bounds, attribution and duplicate copies. The BSC fork test passed at block 137,255,103 and confirmed the official registry gate and four bStocks contracts. The local rehearsal records gas for deployment, typical and maximum-size publication, and copying. [Contract checks and measured gas](../contracts/README.md#test-against-bsc-state)
 - On isolated Anvil, Chrome published a sourced allocation with exact fractional weights, opened it signed out, copied it with a second eligible wallet, reopened it after clearing storage and published an attributed adaptation. It checked replacement consent and an ineligible wallet. The browser retained its draft and the confirmed transaction after reload.
 - A read-only BSC preflight returned the official Agent ID registry response and matching symbol and decimals for each configured bStock. The app returned four live GeckoTerminal quotes and showed missing quotes under a simulated outage. X and Claude route checks passed with simulated providers, including invalid-source rejection and a model-output retry.
 - The activity scanner produced the same two-holder result across three local writes on rerun. A real deployment, live hosted X and Claude, an independent mobile holder, and the organizer’s participation count are still release checks.
@@ -33,7 +33,7 @@ The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action)
 | Check | Pass condition | Evidence owner |
 |---|---|---|
 | Clean checkout | Install from the agreed committed lockfile, lint and build cleanly. Record the package manager, version and app commit. | Ayush |
-| Contract rules | Eligible holders can publish and copy. Cover ineligible caller, invalid ID or parent, repeated or unsupported token, zero weight, wrong total, oversized text including multibyte text, duplicate copy and self-copy. Check the production registry with a BSC mainnet fork read and measure fees for a normal and max-sized basket. | Shikhar |
+| Contract rules | Eligible holders can publish and copy. Cover ineligible caller, invalid ID or parent, repeated or unsupported token, zero weight, wrong total, oversized text including multibyte text, duplicate copy and self-copy. The mainnet fork and local gas measurements passed. Record the actual transaction fee on the signed BSC transactions. | Shikhar |
 | Real signer and explicit approval | The actual sender, positive Agent ID balance and event actor match on BSC. Run the approved wallet route from the hosted app with an outside holder. An ineligible wallet, insufficient gas and cancellation preserve the draft. | Shikhar and outside holder |
 | Real X and model | A real post and its link resolve in the live feed. After applying and editing a live draft, the final selections still point to the original post IDs. Sample data stays out of the normal published flow. Provider failure leaves manual editing usable. | Ayush |
 | Signed-out reader | The public URL opens in a fresh browser and shows exact weights, reason and source per position, author, optional parent, and the BscScan receipt. A deleted source leaves its historical ID and approved reason visible. Unknown ID and RPC or quote outage have distinct states. | Ayush and outside reader |
@@ -55,3 +55,9 @@ The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action)
 - [ ] Public basket link, publish hash and copy hash. Demo opens the public page signed out, shows the sources, then takes a second holder through copy and reopen.
 - [ ] Dated qualifying-address tally against the submitted contract and a record of counts or criteria that remain incomplete.
 - [ ] Named submission owner, organizer form fields checked, submission confirmation saved. Keep readback and supported wallet instructions available during judging.
+
+### Submission wording to review once the deployment is live
+
+Agent Baskets lets researchers publish sourced bStocks allocations and record attributed copies. BNB Chain records the allocation and its sources. The contract checks the connected caller’s Agent ID for each publish and copy, and each holder approves their own transaction. Published records are publicly readable. The registry is immutable, with publishing and copying available to eligible callers and no administrative or custody functions.
+
+Attach the public app URL, verified BscScan address, example basket, publish and copy transaction links, and a dated tally. State which wallet route and live data providers were exercised.
