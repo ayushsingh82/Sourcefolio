@@ -61,19 +61,40 @@ export async function recentBaskets(address: Address, before: bigint | null) {
   const nextId = await rpc.readContract({ address, abi: basketsAbi, functionName: "nextId" });
   const start = before && before < nextId ? before : nextId;
   const count = Number(start > 13n ? 12n : start - 1n);
-  const records = await Promise.all(Array.from({ length: count }, async (_, index) => {
-    const id = start - BigInt(index + 1);
-    const record = await rpc.readContract({ address, abi: basketsAbi, functionName: "getBasket", args: [id] });
-    return {
-      id: id.toString(),
-      title: record.title,
-      author: record.author,
-      date: new Date(Number(record.createdAt) * 1000).toISOString().slice(0, 10),
-      allocation: record.positions.map((position) => ({
-        label: BSTOCK_BY_ADDRESS.get(position.token.toLowerCase())?.ticker ?? position.token,
-        pct: position.weightBps / 100,
-      })),
-    };
-  }));
+  const records = await Promise.all(Array.from({ length: count }, (_, index) => readSummary(address, start - BigInt(index + 1))));
   return { records, next: start - BigInt(count) > 1n ? (start - BigInt(count)).toString() : null };
+}
+
+async function readSummary(address: Address, id: bigint) {
+  const record = await rpc.readContract({ address, abi: basketsAbi, functionName: "getBasket", args: [id] });
+  return {
+    id: id.toString(),
+    title: record.title,
+    author: record.author,
+    date: new Date(Number(record.createdAt) * 1000).toISOString().slice(0, 10),
+    allocation: record.positions.map((position) => ({
+      label: BSTOCK_BY_ADDRESS.get(position.token.toLowerCase())?.ticker ?? position.token,
+      pct: position.weightBps / 100,
+    })),
+  };
+}
+
+/** Most recent baskets scanned for a holder's own page. Enough for the pilot; switch to an indexer past this. */
+export const HOLDER_SCAN_LIMIT = 300;
+
+/** The baskets one wallet published or copied, newest first, from the latest HOLDER_SCAN_LIMIT publications. */
+export async function holderBaskets(address: Address, holder: Address) {
+  const nextId = await rpc.readContract({ address, abi: basketsAbi, functionName: "nextId" });
+  const total = Number(nextId - 1n);
+  const scanned = Math.min(total, HOLDER_SCAN_LIMIT);
+  const ids = Array.from({ length: scanned }, (_, index) => nextId - BigInt(index + 1));
+  const [records, copied] = await Promise.all([
+    Promise.all(ids.map((id) => readSummary(address, id))),
+    Promise.all(ids.map((id) => rpc.readContract({ address, abi: basketsAbi, functionName: "hasCopied", args: [id, holder] }))),
+  ]);
+  return {
+    published: records.filter((record) => isAddressEqual(record.author as Address, holder)),
+    copied: records.filter((_, index) => copied[index]),
+    partial: total > scanned,
+  };
 }
