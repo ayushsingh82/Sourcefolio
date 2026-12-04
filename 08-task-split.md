@@ -42,7 +42,7 @@ Shikhar starts first. Your publish, copy and gate screens depend on his contract
 | X API bearer token (`X_BEARER_TOKEN`) | Shikhar | Real posts in `/api/desk` and `Feed` (until then the feed shows labelled sample posts) |
 | Live app URL | You | Submission, outreach, X post |
 
-## Progress: app side (updated 2026-12-03)
+## Progress: app side (updated 2026-12-04)
 
 Done and on `main`. "You" in the tables above is Ayush.
 
@@ -54,6 +54,10 @@ Done and on `main`. "You" in the tables above is Ayush.
 | Basket building | Whole-percent weights, min 1%, always exactly 100%, max 10 stocks, `toBps()` for the contract | `src/lib/basket.ts`, `BasketRail` |
 | Agent | `/api/draft-basket` (`claude-sonnet-5-5`, structured output, allow-list + cited-post + weight checks, one retry, per-IP limit). Rule-based "sample draft" until `ANTHROPIC_API_KEY` is set | `src/lib/draft.ts`, `src/app/api/draft-basket/route.ts`, `DraftButton`, `DraftPanel` |
 | Desk | `/desk` puts it together: feed, basket rail, agent draft, gated publish button | `src/components/Desk.tsx` |
+| Shared UI | One `AppNav` on every app page (active link, Agent ID badge, wallet), shared `EmptyState` / `ErrorState` / `Skeleton`, `BasketCard` with truncated author addresses | `AppNav`, `States`, `BasketCard` |
+| My baskets | `/me`: connected wallet, own Agent ID status, baskets you published and copied (scans the latest 300 publications) | `src/app/me/page.tsx`, `MyBaskets`, `src/app/api/baskets/[contract]/holder/[holder]/route.ts`, `holderBaskets()` in `src/lib/published.ts` |
+| Share images | Site-wide and per-basket Open Graph images (title, positions, author, copy count), large X card on basket links | `src/lib/ogCard.tsx`, `src/app/opengraph-image.tsx`, `src/app/basket/[contract]/[id]/opengraph-image.tsx` |
+| Landing | Contract address with BscScan link in the footer once `NEXT_PUBLIC_BASKETS_ADDRESS` is set | `src/components/landing/Sections.tsx` |
 
 ### For Shikhar (where your work plugs in)
 
@@ -66,7 +70,16 @@ Done and on `main`. "You" in the tables above is Ayush.
 
 ### Still to do (app side)
 
-~~`PublishButton`, `CopyButton`, `ConfirmModal`, `TxStatus`, `/basket/[id]`, `/explore`, `/about`~~ (done on Shikhar's branch, now on `main`). Remaining: `/me`, `BasketBuy` (needs the buy route), Vercel deploy, demo video.
+~~`PublishButton`, `CopyButton`, `ConfirmModal`, `TxStatus`, `/basket/[id]`, `/explore`, `/about`~~ (done on Shikhar's branch, now on `main`). ~~`/me`, `Nav`, `/api/og`, `BasketCard`, `EmptyState`, `ErrorState`, `Skeleton`, landing contract address~~ (done 2026-12-04).
+
+| Remaining | Status | Waiting on |
+|---|---|---|
+| Vercel deploy and env vars | ⏳ To do | Nothing. Can go live as a read-only preview now |
+| Live X feed and Claude drafts on the hosted app | ⏳ Blocked | `X_BEARER_TOKEN` from Shikhar, `ANTHROPIC_API_KEY`, deploy |
+| Signed-out reader, phone and keyboard QA | ⏳ Blocked | Deploy and a real basket |
+| Demo video | ⏳ Blocked | Mainnet contract |
+| `BasketBuy`, `EligibilityCheck` | ⏸ Deferred | Buy route decision (after submission) |
+| 30 Agent ID holders and final submission | ⏳ To do | Shared with Shikhar. Cutoff Dec 9, 08:00 UTC |
 
 ## Progress: Shikhar's side (updated 2026-12-04)
 
