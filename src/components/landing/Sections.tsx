@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { RiskNotice } from "@/components/RiskNotice";
+import { BASKETS_ADDRESS } from "@/lib/chain";
 
 const wrap = "mx-auto w-full max-w-[1120px] px-5 md:px-8";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.18em] text-[#9a7400]";
@@ -152,6 +153,12 @@ export function Footer() {
   return (
     <footer className={`${wrap} pb-12 pt-6`}>
       <div className="flex items-center gap-2.5"><Logo size={28} /><span className="font-semibold tracking-tight">Agent Baskets</span></div>
+      {BASKETS_ADDRESS && (
+        <p className="mt-4 text-sm">
+          Contract on BNB Smart Chain:{" "}
+          <a href={`https://bscscan.com/address/${BASKETS_ADDRESS}`} target="_blank" rel="noreferrer" className="break-all font-mono underline">{BASKETS_ADDRESS}</a>
+        </p>
+      )}
       <Link href="/about" className="mt-4 inline-block text-sm underline">Agent ID and contract details</Link>
       <RiskNotice className="mt-4 max-w-[760px]" />
     </footer>
