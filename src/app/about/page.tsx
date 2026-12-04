@@ -1,16 +1,13 @@
-import Link from "next/link";
 import { AGENT_ID_ADDRESS, BASKETS_ADDRESS, explorerTx } from "@/lib/chain";
+import { AppNav } from "@/components/AppNav";
 import { RiskNotice } from "@/components/RiskNotice";
 
 export default function About() {
   const publicExplorer = explorerTx("") !== null;
   return (
+    <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
+    <AppNav active="/about" />
     <main className="mx-auto w-full max-w-3xl space-y-6 p-5 sm:p-8">
-      <nav className="flex flex-wrap gap-4 text-sm font-semibold">
-        <Link href="/" className="underline">Home</Link>
-        <Link href="/desk" className="underline">Open Desk</Link>
-        <Link href="/explore" className="underline">Recent baskets</Link>
-      </nav>
       <h1 className="text-3xl font-semibold tracking-tight">About Agent Baskets</h1>
       <div className="space-y-5 rounded-[28px] bg-white p-5 ring-1 ring-[#f0e3b0] sm:p-7">
         <section className="space-y-2">
@@ -42,5 +39,6 @@ export default function About() {
         <RiskNotice />
       </div>
     </main>
+    </div>
   );
 }

@@ -1,11 +1,16 @@
 import Link from "next/link";
+import { AppNav } from "@/components/AppNav";
+import { EmptyState } from "@/components/States";
 
 export default function MissingBasket() {
   return (
-    <section className="space-y-3 rounded-[28px] bg-white p-6 ring-1 ring-[#f0e3b0]">
-      <h1 className="text-2xl font-semibold">Basket not found</h1>
-      <p>Check the link. A recently signed basket may take a moment to become readable.</p>
-      <Link href="/explore" className="underline">Browse recent baskets</Link>
-    </section>
+    <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
+      <AppNav />
+      <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
+        <EmptyState title="Basket not found" action={<Link href="/explore" className="underline">Browse recent baskets</Link>}>
+          Check the link. A recently signed basket may take a moment to become readable.
+        </EmptyState>
+      </main>
+    </div>
   );
 }

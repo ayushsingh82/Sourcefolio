@@ -15,15 +15,13 @@ import type { PublishedBasket } from "@/lib/published";
 import { useMounted } from "@/lib/useMounted";
 import type { Quote } from "@/lib/prices";
 import type { FeedStatus, Mode, Post } from "@/lib/social";
-import { AgentIdBadge } from "@/components/AgentIdBadge";
+import { AppNav } from "@/components/AppNav";
 import { AgentIdGate } from "@/components/AgentIdGate";
 import { BasketRail } from "@/components/BasketRail";
-import { ConnectButton } from "@/components/ConnectButton";
 import { DraftButton } from "@/components/DraftButton";
 import { DraftPanel } from "@/components/DraftPanel";
 import { PublishButton } from "@/components/PublishButton";
 import { Feed, FeedSkeleton } from "@/components/Feed";
-import { Logo } from "@/components/Logo";
 import { RiskNotice } from "@/components/RiskNotice";
 import { SourcePicker } from "@/components/SourcePicker";
 
@@ -116,13 +114,7 @@ function DeskBody({ from }: { from: CopySource }) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e3b0] bg-white px-5 py-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5"><Logo size={30} /><span className="font-semibold">Agent Baskets</span></Link>
-          <Link href="/explore" className="text-sm underline">Recent baskets</Link>
-        </div>
-        <div className="flex items-center gap-2"><AgentIdBadge /><ConnectButton /></div>
-      </header>
+      <AppNav active="/desk" />
 
       <main className="mx-auto grid w-full max-w-[1200px] flex-1 items-start gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_390px]">
         <section className="min-w-0 rounded-[28px] bg-white p-4 ring-1 ring-[#f0e3b0] sm:p-6">

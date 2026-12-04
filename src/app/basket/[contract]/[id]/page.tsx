@@ -5,9 +5,11 @@ import { Suspense, cache } from "react";
 import { basketPath, configuredBasket, explorerTx, parseBasketId } from "@/lib/chain";
 import { readBasket } from "@/lib/published";
 import { sourceLink } from "@/lib/evidence";
+import { AppNav } from "@/components/AppNav";
 import { CopyBasket } from "@/components/CopyBasket";
 import { RiskNotice } from "@/components/RiskNotice";
 import { ShareBasket } from "@/components/ShareBasket";
+import { ErrorState, ListSkeleton } from "@/components/States";
 
 type Params = Promise<{ contract: string; id: string }>;
 
@@ -30,20 +32,20 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `${basket.title} · Agent Baskets`,
     description: basket.note || `A published research basket with ${basket.positions.length} positions.`,
     openGraph: { title: basket.title, description: basket.note || "Published allocation on BNB Smart Chain." },
+    twitter: { card: "summary_large_image", title: basket.title },
   };
 }
 
 export default function BasketPage({ params }: { params: Params }) {
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <nav className="mb-6 flex flex-wrap gap-4 text-sm font-semibold">
-        <Link href="/explore" className="underline">Recent baskets</Link>
-        <Link href="/desk" className="underline">Open Desk</Link>
-      </nav>
-      <Suspense fallback={<p>Reading basket from BNB Smart Chain…</p>}>
-        <BasketRecord params={params} />
-      </Suspense>
-    </main>
+    <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
+      <AppNav active="/explore" />
+      <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
+        <Suspense fallback={<ListSkeleton rows={4} label="Reading basket from BNB Smart Chain" />}>
+          <BasketRecord params={params} />
+        </Suspense>
+      </main>
+    </div>
   );
 }
 
@@ -52,11 +54,9 @@ async function BasketRecord({ params }: { params: Params }) {
   const basket = await loadBasket(contract, id);
   if (!basket) notFound();
   if (basket === "unavailable") return (
-    <section className="space-y-3 rounded-[28px] bg-[#fff8dc] p-6">
-      <h1 className="text-2xl font-semibold">Basket temporarily unavailable</h1>
-      <p>The chain could not be reached. Reload this page in a moment.</p>
-      <a href={basketPath(contract, id)} className="underline">Retry readback</a>
-    </section>
+    <ErrorState title="Basket temporarily unavailable" action={<a href={basketPath(contract, id)} className="underline">Retry readback</a>}>
+      The chain could not be reached. Reload this page in a moment.
+    </ErrorState>
   );
   const path = basketPath(basket.address, basket.id);
   const receipt = basket.transaction ? explorerTx(basket.transaction) : null;
