@@ -66,7 +66,27 @@ Done and on `main`. "You" in the tables above is Ayush.
 
 ### Still to do (app side)
 
-`PublishButton`, `CopyButton`, `ConfirmModal`, `TxStatus` (need the contract), `/basket/[id]`, `/explore`, `/me` (need `/api/baskets`), `/about`, `BasketBuy` (needs the buy route), Vercel deploy, demo video.
+~~`PublishButton`, `CopyButton`, `ConfirmModal`, `TxStatus`, `/basket/[id]`, `/explore`, `/about`~~ (done on Shikhar's branch, now on `main`). Remaining: `/me`, `BasketBuy` (needs the buy route), Vercel deploy, demo video.
+
+## Progress: Shikhar's side (updated 2026-12-04)
+
+Merged to `main` from `feat/contracts-in-place`.
+
+| Area | Status | What's done | Files |
+|---|---|---|---|
+| Contract | ✅ Done | `AgentBaskets.sol` with Agent ID gate, `publish`, `copy`, events, no owner, upgrade or fund handling. Unit tests, BSC fork test, mock registry and measured gas | `contracts/src/`, `contracts/test/` |
+| Chain code | ✅ Done | `chain.ts` (registry, basket address from env, ABI), generated ABI, `agentId.ts`, single-basket read route | `src/lib/chain.ts`, `src/lib/agentBasketsAbi.ts`, `src/app/api/baskets/[contract]/[id]/route.ts` |
+| bStocks | ✅ Done | Four verified BSC addresses (NVDA, TSLA, AAPL, AMZN) with symbol and decimals checked. GeckoTerminal confirmed as price source | `src/lib/bscCatalog.json`, `src/lib/bstocks.ts` |
+| Release tooling | ✅ Done | Local Anvil fixture, preflight, deployment plan, holder proof, activity tally, CI workflow | `contracts/script/`, `.github/workflows/checks.yml` |
+| Compliance text | 🟡 Drafted | Owner-permissions statement and submission wording, to confirm once deployed | `contracts/README.md`, `docs/launch-checklist.md` |
+| Identity | 🟡 Partly | Official Agent ID registry confirmed on BSC. A real holder publish/copy receipt is still to record | `contracts/script/holder-proof.mjs` |
+| Deploy | ⏳ To do | BSC mainnet deploy and BscScan verification | |
+| Registry and contract setup | ⏳ To do | Register the deployed address for the hackathon | |
+| Buy flow | ⏳ To do / deferred | Buy route (A, B or C) and `/api/quote` not started. Deferred to after submission | |
+| Feed token | ❓ Pending | `X_BEARER_TOKEN` to be tested and shared privately | `.env.example` |
+| Shared | ⏳ To do | 30 Agent ID holder outreach, X post, final submission | |
+
+Shikhar also built these app pieces on the branch: `/explore`, `/about`, `/basket/[contract]/[id]`, `PublishButton`, `ConfirmModal`, `CopyBasket`, `ShareBasket`, `WalletAction` (replaces `TxStatus`), plus the switch to pnpm.
 
 ## UI inventory (yours)
 
