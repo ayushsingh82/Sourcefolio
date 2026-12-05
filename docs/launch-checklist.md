@@ -52,7 +52,7 @@ The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action)
 - [ ] Public product URL and verified contract source on BscScan accessible without an account. Record chain ID, deploy block, deployed source commit and constructor configuration.
 - [ ] Owner-permission statement agrees with the deployed source. Product wording and risk notice agree with actual capabilities. Agent ID is described as publishing and copy eligibility and attribution.
 - [ ] Preferred wallet route documented and outside-holder rehearsal recorded. If Developer Mode is the working route, record organizer guidance and the out-of-band steps in the tester instructions. Keep wallet approval and sessions with the holder.
-- [ ] Public basket link, publish hash and copy hash. Demo opens the public page signed out, shows the sources, then takes a second holder through copy and reopen.
+- [ ] Public basket link, publish hash and copy hash. Run `node scripts/check-public-release.mjs "$PUBLIC_BASKET_URL"` and keep its output. Demo opens the public page signed out, shows the sources, then takes a second holder through copy and reopen.
 - [ ] Dated qualifying-address tally against the submitted contract and a record of counts or criteria that remain incomplete.
 - [ ] Named submission owner, organizer form fields checked, submission confirmation saved. Keep readback and supported wallet instructions available during judging.
 
