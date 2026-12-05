@@ -56,11 +56,20 @@ The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action)
 - [ ] Dated qualifying-address tally against the submitted contract and a record of counts or criteria that remain incomplete.
 - [ ] Named submission owner, organizer form fields checked, submission confirmation saved. Keep readback and supported wallet instructions available during judging.
 
-### Submission wording to review once the deployment is live
+### Submission copy and release evidence
 
-Agent Baskets lets researchers publish sourced bStocks allocations and record attributed copies. BNB Chain records the allocation and its sources. The contract checks the connected caller’s Agent ID for each publish and copy, and each holder approves their own transaction. Published records are publicly readable. The registry is immutable, with publishing and copying available to eligible callers and no administrative or custody functions.
+Agent Baskets lets researchers publish sourced bStocks allocations and record attributed copies. BNB Chain records the allocation and its sources. The contract checks the connected caller’s Agent ID for each publish and copy, and each holder approves their own transaction. Published records are publicly readable. The contract uses a fixed Agent ID registry address and has no administrative or custody functions.
 
-Attach the public app URL, verified BscScan address, example basket, publish and copy transaction links, and a dated tally. State which wallet route and live data providers were exercised.
+The official announcement asks for the project name, website, contract addresses, and an Agent ID usage description. Use **Agent Baskets** as the project name and the paragraph above as the usage description. Fill in the remaining evidence from the live release. [Official participation instructions](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf) · [Project submission form](https://app.binance.com/uni-qr/user-survey/fb26d2bd25e04329b1ba77c7b3811d23)
+
+| Evidence | What to enter |
+|---|---|
+| Website | Public app URL and one signed-out basket link. Keep the signed-out release check output. |
+| Contract | Verified BscScan address, deployment hash and block, and source commit. |
+| Independent rehearsal | Publish and copy receipts, supported wallet route, and what the second holder saw when reopening the copy. |
+| Live data | Status of the hosted X and Claude check. Name sample mode if that is what the demo uses. |
+| Activity | Verified unique holder count, exact block range and date of the scan. |
+| Submission | Named owner, final submitted links, and receipt or confirmation from the organizer. |
 
 ### Shikhar’s release handoff
 
@@ -69,6 +78,29 @@ Attach the public app URL, verified BscScan address, example basket, publish and
 - **Holder rehearsal.** Use the [holder preflight](../contracts/README.md#mainnet-preflight-and-activity-evidence) once the public wallet address is available. Record the published basket URL, both public transaction hashes, the wallet surface and what the second holder did after reopening the copy.
 - **Outreach and submission.** Keep a shared list of invited holders and completed actions. Record only the public address and transaction hash where needed to reconcile the tally. Agree who will submit and save the confirmation.
 
-**Draft outreach for one holder**
+### Preview rehearsal
+
+Set `DEMO_MODE=1` on the sample preview. Run the first command against that preview and the second against the configured hosted site once the X and Claude credentials are set.
+
+```sh
+node scripts/check-desk-draft.mjs "$PREVIEW_ORIGIN"
+node scripts/check-desk-draft.mjs "$HOSTED_ORIGIN" --live
+```
+
+The first command exercises the labelled sample feed and rule-based draft. The second performs one draft request with available real X posts and verifies that every reason points to a selected source and that the weights total 100%. The live command uses the hosted project's provider allowance. Save the JSON output with the preview URL. For the live demo, show the Desk draft, exact signed-out basket and sources, then the second holder’s copy and reopen.
+
+### Outreach drafts
+
+**Before the public release**
+
+> We’re building Agent Baskets for the Agent ID Hackathon. It turns selected X posts into a sourced bStocks allocation that researchers can review and share. If you already hold an Agent ID and can spare five minutes to test the flow when it opens, reply here. I’d like to learn whether the sources are useful enough to share. #BinanceWalletHackathon #AgenticWallet
+
+**Invite for the live rehearsal**
 
 > We’re testing Agent Baskets, a research desk for turning market posts into a sourced bStocks allocation. If you already have an Agent ID, could you try opening [basket link] and copying the allocation into your Desk? The copy is recorded on BNB Smart Chain and requires your wallet confirmation and a network fee. I’d like to know whether the sources were useful and where the flow felt unclear.
+
+**Public X post once a real basket is readable**
+
+> We built Agent Baskets for researchers who want to share an allocation with its reasoning attached. Open [public basket link] to see the weights and original sources. If you hold an Agent ID, try copying it into your Desk and tell us what made the basket easy or hard to reuse. #BinanceWalletHackathon #AgenticWallet
+
+The promotion campaign accepts published X post links through the [official campaign form](https://app.binance.com/uni-qr/user-survey/ff6832f8d2984af289068c9450a3c98c).

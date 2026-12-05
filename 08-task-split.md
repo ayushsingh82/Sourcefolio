@@ -75,11 +75,11 @@ Done and on `main`. "You" in the tables above is Ayush.
 | Remaining | Status | Waiting on |
 |---|---|---|
 | Vercel deploy and env vars | ⏳ To do | Nothing. Can go live as a read-only preview now |
-| Live X feed and Claude drafts on the hosted app | ⏳ Blocked | `X_BEARER_TOKEN` from Shikhar, `ANTHROPIC_API_KEY`, deploy |
-| Signed-out reader, phone and keyboard QA | ⏳ Blocked | Deploy and a real basket |
-| Demo video | ⏳ Blocked | Mainnet contract |
+| Live X feed and Claude drafts on the hosted app | 🟡 Local rehearsal passed with provider fixtures | Hosted URL, `X_BEARER_TOKEN` from Shikhar and `ANTHROPIC_API_KEY`. Run the [live smoke check](docs/launch-checklist.md#preview-rehearsal). |
+| Signed-out reader, phone and keyboard QA | 🟡 Local rehearsal passed | Repeat on the hosted app with a real published basket |
+| Demo video | 🟡 Local rehearsal recorded | Record the submission demo with real holder receipts after deployment |
 | `BasketBuy`, `EligibilityCheck` | ⏸ Deferred | Buy route decision (after submission) |
-| 30 Agent ID holders and final submission | ⏳ To do | Shared with Shikhar. Cutoff Dec 9, 08:00 UTC |
+| 30 Agent ID holders and final submission | ⏳ To do | Shared with Shikhar. [Submission copy and outreach drafts](docs/launch-checklist.md#submission-copy-and-release-evidence). Cutoff Dec 9, 08:00 UTC |
 
 ## Progress: Shikhar's side (updated 2026-12-04)
 
@@ -96,7 +96,7 @@ Merged to `main` from `feat/contracts-in-place`.
 | Deploy | ⏳ To do | BSC mainnet deploy and BscScan verification | |
 | Registry and contract setup | ⏳ To do | Register the deployed address for the hackathon | |
 | Buy flow | ⏳ To do / deferred | Buy route (A, B or C) and `/api/quote` not started. Deferred to after submission | |
-| Feed token | ❓ Pending | `X_BEARER_TOKEN` to be tested and shared privately | `.env.example` |
+| Feed token | 🟡 Check ready | Run the [recent-search access check](docs/launch-checklist.md#shikhars-release-handoff) with `X_BEARER_TOKEN` and share it privately | `scripts/check-x.mjs` |
 | Shared | ⏳ To do | 30 Agent ID holder outreach, X post, final submission | |
 
 Shikhar also built these app pieces on the branch: `/explore`, `/about`, `/basket/[contract]/[id]`, `PublishButton`, `ConfirmModal`, `CopyBasket`, `ShareBasket`, `WalletAction` (replaces `TxStatus`), plus the switch to pnpm.
