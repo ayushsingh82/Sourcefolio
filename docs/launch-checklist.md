@@ -61,3 +61,14 @@ The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action)
 Agent Baskets lets researchers publish sourced bStocks allocations and record attributed copies. BNB Chain records the allocation and its sources. The contract checks the connected caller’s Agent ID for each publish and copy, and each holder approves their own transaction. Published records are publicly readable. The registry is immutable, with publishing and copying available to eligible callers and no administrative or custody functions.
 
 Attach the public app URL, verified BscScan address, example basket, publish and copy transaction links, and a dated tally. State which wallet route and live data providers were exercised.
+
+### Shikhar’s release handoff
+
+- **Deployment.** Verify the signed creation receipt with the [deployment commands](../contracts/README.md#mainnet-preflight-and-activity-evidence). Give Ayush the confirmed address, deployment block and hash, source commit, and public BscScan link. The receipt check validates the exact creation input and on-chain runtime. Publish the source through BscScan before recording verification as complete.
+- **X credential.** In an ignored local environment file that contains the project token, run `node --env-file=.env.local scripts/check-x.mjs` from the repo root. A successful run prints only recent-search status and the result count. Share the credential with Ayush privately, and record whether the hosted Desk returned real posts. [X recent search](https://docs.x.com/x-api/posts/search/introduction)
+- **Holder rehearsal.** Use the [holder preflight](../contracts/README.md#mainnet-preflight-and-activity-evidence) once the public wallet address is available. Record the published basket URL, both public transaction hashes, the wallet surface and what the second holder did after reopening the copy.
+- **Outreach and submission.** Keep a shared list of invited holders and completed actions. Record only the public address and transaction hash where needed to reconcile the tally. Agree who will submit and save the confirmation.
+
+**Draft outreach for one holder**
+
+> We’re testing Agent Baskets, a research desk for turning market posts into a sourced bStocks allocation. If you already have an Agent ID, could you try opening [basket link] and copying the allocation into your Desk? The copy is recorded on BNB Smart Chain and requires your wallet confirmation and a network fee. I’d like to know whether the sources were useful and where the flow felt unclear.

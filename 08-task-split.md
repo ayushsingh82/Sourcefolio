@@ -51,7 +51,7 @@ Done and on `main`. "You" in the tables above is Ayush.
 | Wallet and identity | Injected wallet connect on `bsc` (no QR), switch-network button, own Agent ID check via `balanceOf`, badge, gate around publish/copy | `src/lib/agentId.ts`, `ConnectButton`, `AgentIdBadge`, `AgentIdGate` |
 | Prices | `/api/prices` from GeckoTerminal (`bsc`), last-good fallback marked stale, `TickerChip` with sample/stale/missing states | `src/lib/prices.ts`, `src/app/api/prices/route.ts`, `TickerChip` |
 | Feed | `/api/desk` (X only, accounts you follow or cashtag search), `SourcePicker`, `Feed` with loading/error/empty states. Labelled sample posts until `X_BEARER_TOKEN` is set | `src/lib/social.ts`, `src/app/api/desk/route.ts`, `SourcePicker`, `Feed` |
-| Basket building | Whole-percent weights, min 1%, always exactly 100%, max 10 stocks, `toBps()` for the contract | `src/lib/basket.ts`, `BasketRail` |
+| Basket building | Weights in 0.01% steps, always exactly 100%, max 4 stocks, `toBps()` for the contract | `src/lib/basket.ts`, `BasketRail` |
 | Agent | `/api/draft-basket` (`claude-sonnet-5-5`, structured output, allow-list + cited-post + weight checks, one retry, per-IP limit). Rule-based "sample draft" until `ANTHROPIC_API_KEY` is set | `src/lib/draft.ts`, `src/app/api/draft-basket/route.ts`, `DraftButton`, `DraftPanel` |
 | Desk | `/desk` puts it together: feed, basket rail, agent draft, gated publish button | `src/components/Desk.tsx` |
 | Shared UI | One `AppNav` on every app page (active link, Agent ID badge, wallet), shared `EmptyState` / `ErrorState` / `Skeleton`, `BasketCard` with truncated author addresses | `AppNav`, `States`, `BasketCard` |
@@ -63,10 +63,10 @@ Done and on `main`. "You" in the tables above is Ayush.
 
 | Your piece | Where it goes | What the app expects |
 |---|---|---|
-| bStocks addresses | `src/lib/bstocks.ts`, set `address` on each entry (add or remove entries as needed) | `{ ticker, name, address, decimals }`. Once `address` is set, prices go live with no other change. The draft allow-list reads the same list |
+| bStocks addresses | `src/lib/bscCatalog.json` carries the four verified addresses | The app and deployment tools share the fixed catalog |
 | Price source | `src/lib/prices.ts` | Currently GeckoTerminal by token address. Change it only if bStocks have no DEX pools there |
-| Contract address and ABI | `src/lib/chain.ts`, `BASKETS_ADDRESS` (env `NEXT_PUBLIC_BASKETS_ADDRESS`), add the `AgentBaskets` ABI | `publish(address[] tokens, uint16[] weightsBps, string note)`: the app sends `toBps(items)` (sum 10,000) and a note of at most 280 bytes |
-| `X_BEARER_TOKEN` | `.env.local` (never commit) | Needs `tweets/search/recent` |
+| Contract address and ABI | `NEXT_PUBLIC_BASKETS_ADDRESS` awaits the BSC deployment. The generated ABI is already in use | `publish(Position[] positions, string title, string note, uint256 parentId)`, with position weights totaling 10,000 basis points |
+| `X_BEARER_TOKEN` | Private environment handoff to Ayush | The [recent search check](docs/launch-checklist.md#shikhars-release-handoff) can confirm access before hosted setup |
 
 ### Still to do (app side)
 
