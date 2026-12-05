@@ -51,13 +51,31 @@ test("release checks verify exact wallet actions and count only direct writes in
   await chain.request({ method: "anvil_setCode", params: [officialRegistry, mock.deployedBytecode.object] });
   const plan = await script("deployment-plan");
   assert.equal(plan.verification.contract, "src/AgentBaskets.sol:AgentBaskets");
-  const constructor = artifact("AgentBaskets").abi.find((item) => item.type === "constructor");
+  const basket = artifact("AgentBaskets");
+  const constructor = basket.abi.find((item) => item.type === "constructor");
+  const catalog = tokens.map(({ address }) => address);
   assert.deepEqual(decodeAbiParameters(constructor.inputs, plan.verification.constructorArguments),
-    [officialRegistry, tokens.map(({ address }) => address)]);
+    [officialRegistry, catalog]);
   assert(plan.transaction.data.endsWith(plan.verification.constructorArguments.slice(2)));
   const registry = await mined(await wallet.sendTransaction({ account: publisher, to: undefined, ...plan.transaction, value: 0n }));
+  const handoff = await script("deployment-plan", "--receipt", registry.transactionHash);
+  assert.equal(handoff.contractAddress.toLowerCase(), registry.contractAddress.toLowerCase());
+  assert.equal(handoff.deployer.toLowerCase(), publisher.toLowerCase());
+  assert.equal(handoff.deploymentBlock, registry.blockNumber.toString());
+  assert.equal(handoff.gasUsed, registry.gasUsed.toString());
+  assert.equal(handoff.networkFeeWei, (registry.gasUsed * registry.effectiveGasPrice).toString());
+  assert.deepEqual(handoff.verification, plan.verification);
+
   const forwarding = artifact("ForwardCopy");
   const forwarder = await mined(await wallet.deployContract({ account: publisher, abi: forwarding.abi, bytecode: forwarding.bytecode.object }));
+  const reordered = await mined(await wallet.deployContract({
+    account: publisher, abi: basket.abi, bytecode: basket.bytecode.object, args: [officialRegistry, [...catalog].reverse()],
+  }));
+  assert.equal(await chain.getCode({ address: reordered.contractAddress }), await chain.getCode({ address: registry.contractAddress }));
+  await assert.rejects(
+    script("deployment-plan", "--receipt", reordered.transactionHash),
+    /exact planned bytecode/,
+  );
   for (const holder of [publisher, copier, forwarder.contractAddress]) {
     await mined(await wallet.writeContract({
       address: officialRegistry, abi: mock.abi, functionName: "setHolder", args: [holder, true], account: publisher,
@@ -91,6 +109,10 @@ test("release checks verify exact wallet actions and count only direct writes in
   await chain.request({ method: "evm_setNextBlockTimestamp", params: [Number(at)] });
   const published = await send(publisher, createFile);
   assert.equal(published.event, "BasketPublished");
+  await assert.rejects(
+    script("deployment-plan", "--receipt", published.hash),
+    /successful direct creation/,
+  );
   await chain.request({ method: "evm_setNextBlockTimestamp", params: [Number(at + 1n)] });
   const copied = await send(copier, copyFile);
   assert.equal(copied.event, "BasketCopied");
