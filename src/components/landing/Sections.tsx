@@ -159,7 +159,10 @@ export function Footer() {
           <a href={`https://bscscan.com/address/${BASKETS_ADDRESS}`} target="_blank" rel="noreferrer" className="break-all font-mono underline">{BASKETS_ADDRESS}</a>
         </p>
       )}
-      <Link href="/about" className="mt-4 inline-block text-sm underline">Agent ID and contract details</Link>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <Link href="/about" className="underline">Agent ID and contract details</Link>
+        <Link href="/about#project-wallet" className="underline">Project wallet</Link>
+      </div>
       <RiskNotice className="mt-4 max-w-[760px]" />
     </footer>
   );
