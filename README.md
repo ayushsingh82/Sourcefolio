@@ -141,6 +141,7 @@ See [`.env.example`](.env.example) for the full list.
 
 | Variable | Scope | Purpose |
 |---|---|---|
+| `SITE_URL` | Build | Public origin used for social share previews. Set it before the hosted build. |
 | `NEXT_PUBLIC_BASKETS_ADDRESS` | Public | Deployed `AgentBaskets` address. Leave it empty for a read-only preview. |
 | `NEXT_PUBLIC_READABLE_BASKETS_ADDRESSES` | Public | Extra registries whose baskets can still be read (comma-separated). |
 | `NEXT_PUBLIC_BSC_RPC_URL` | Public | Browser RPC. Anything in this URL is visible to users. |
@@ -197,7 +198,13 @@ CI ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)) runs on push
 1. Deploy `AgentBaskets` to BSC with the official Agent ID registry and the four catalog tokens, then verify the source on BscScan.
 2. Run the preflight and holder-proof scripts against the deployment ([instructions](contracts/README.md#mainnet-preflight-and-activity-evidence)).
 3. Deploy the app to Vercel, set the environment variables above, and set `NEXT_PUBLIC_BASKETS_ADDRESS` before building.
-4. Check that a public basket link opens in a fresh browser without a wallet.
+4. Verify the actual public basket URL in a fresh browser and run the signed-out release check.
+
+```sh
+node scripts/check-public-release.mjs "$PUBLIC_BASKET_URL"
+```
+
+The command checks that the signed-out page and API agree on the requested publication, the allocation totals 100%, the page links to the receipt, and the share image is a readable PNG on the public origin. If the receipt is missing, configure a server RPC that supports `eth_getLogs`. For a loopback rehearsal with a seeded Anvil deployment, set `SITE_URL` to the local app origin and pass `--local`.
 
 See [Integration and release](docs/integrations-and-release.md) for wallet routes, providers and recovery steps.
 

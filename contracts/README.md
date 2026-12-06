@@ -44,15 +44,17 @@ In the Desk, publish a manually reviewed basket from the first wallet. Open its 
 
 ```sh
 node contracts/script/preflight.mjs
+node contracts/script/preflight.mjs --holder "$HOLDER_ADDRESS"
 node contracts/script/deployment-plan.mjs > /tmp/agent-baskets-deployment.json
-node contracts/script/preflight.mjs "$BASKETS_ADDRESS" "$HOLDER_ADDRESS"
+node contracts/script/deployment-plan.mjs --receipt "$DEPLOY_TX_HASH" > /tmp/agent-baskets-handoff.json
+node contracts/script/preflight.mjs "$BASKETS_ADDRESS" --holder "$HOLDER_ADDRESS"
 node contracts/script/activity.mjs "$BASKETS_ADDRESS" "$FIRST_BLOCK" "$LAST_BLOCK" \
   2026-11-18T08:00:00Z 2026-12-09T08:00:00Z
 ```
 
-`BSC_RPC_URL` optionally selects the RPC. Preflight reads the official registry and token metadata. With a deployment address, it compares the deployed runtime against the compiled artifact with the official registry, then checks all four catalog assets. With a holder address, it checks the holder’s Agent ID balance. The deployment plan creates an unsigned contract creation request with the official registry and exact catalog. Review it in the deployment wallet, authorize deployment there, and verify the source and constructor on BscScan. Retain independent publish and copy receipts.
+`BSC_RPC_URL` optionally selects the RPC. Preflight reads the official registry and token metadata. With a deployment address, it compares the deployed runtime against the compiled artifact with the official registry, then checks all four catalog assets. The `--holder` check reads the public Agent ID balance and can run before the basket registry is deployed. The deployment plan creates an unsigned contract creation request with the official registry and exact catalog. Review it in the deployment wallet, authorize deployment there, and verify the source and constructor on BscScan. After deployment, `--receipt` checks the exact creation input, the mined address and the deployed runtime and catalog. Share the handoff JSON with Ayush. It includes the deployment block, timestamp and actual network fee in wei. Retain independent publish and copy receipts.
 
-The scanner reads an inclusive range of confirmed blocks. Add the UTC opening and closing times to include only activity at or after opening and before closing. It checks the successful receipt, exact direct caller and matching contract event, then reports publish, copy and unique-holder counts separately. It records the final block hash so a scan can be reproduced. Reconcile the team's count with the organizer's tally. [Hackathon announcement](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+Use a logs-capable `BSC_RPC_URL` for the activity scan. The scanner reads an inclusive range of confirmed blocks. Add the UTC opening and closing times to include only activity at or after opening and before closing. It checks the successful receipt, exact direct caller and matching contract event, then reports publish, copy and unique-holder counts separately. It records the final block hash so a scan can be reproduced. Reconcile the team's count with the organizer's tally. [Hackathon announcement](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
 For manual BscScan verification, export the compiler input from the same checkout that generated the deployment transaction:
 

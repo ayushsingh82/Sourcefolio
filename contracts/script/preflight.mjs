@@ -1,14 +1,20 @@
+import { parseArgs } from "node:util";
 import { getAddress, isAddress, parseAbi } from "viem";
 import { officialRegistry, tokens } from "./catalog.mjs";
 
 import { basketArtifact, client, registryAbi, requireBsc, verifyRegistry } from "./registry.mjs";
 
-const chainId = await requireBsc();
 const tokenAbi = parseAbi(["function symbol() view returns (string)", "function decimals() view returns (uint8)"]);
-const [target, holder] = process.argv.slice(2);
+const { values, positionals } = parseArgs({ options: { holder: { type: "string" } }, allowPositionals: true });
+const [target, positionalHolder] = positionals;
+if (positionals.length > 2 || (values.holder !== undefined && positionalHolder !== undefined)) {
+  throw new Error("Use preflight.mjs [contract] [--holder address] or preflight.mjs contract address.");
+}
+const holder = values.holder ?? positionalHolder;
 if (target && !isAddress(target)) throw new Error("Expected a basket registry address.");
-if (holder && !isAddress(holder)) throw new Error("Expected a valid holder address.");
+if (holder !== undefined && !isAddress(holder)) throw new Error("Expected a valid holder address.");
 
+const chainId = await requireBsc();
 const recorded = await Promise.all(tokens.map(async (token) => {
   const options = { address: token.address, abi: tokenAbi };
   const [symbol, decimals] = await Promise.all([
