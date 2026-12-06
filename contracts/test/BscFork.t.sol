@@ -6,7 +6,7 @@ import {IAgentId} from "../src/IAgentId.sol";
 
 interface ForkVm {
     function skip(bool skipTest) external;
-    function readFile(string calldata path) external view returns (string memory);
+    function envString(string calldata name) external view returns (string memory);
     function parseJsonAddress(string calldata json, string calldata key) external pure returns (address);
     function parseJsonString(string calldata json, string calldata key) external pure returns (string memory);
     function parseJsonUint(string calldata json, string calldata key) external pure returns (uint256);
@@ -24,7 +24,7 @@ contract BscForkTest {
 
     function testProductionRegistryAndFourAssets() public {
         VM.skip(block.chainid != 56);
-        string memory catalog = VM.readFile("../src/lib/bscCatalog.json");
+        string memory catalog = VM.envString("BSC_FORK_CATALOG");
         IAgentId registry = IAgentId(VM.parseJsonAddress(catalog, ".agentId"));
         require(address(registry).code.length != 0, "Agent ID registry missing");
         require(registry.balanceOf(address(this)) == 0, "Expected an unregistered local caller");

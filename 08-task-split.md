@@ -63,7 +63,8 @@ Done and on `main`. "You" in the tables above is Ayush.
 
 | Your piece | Where it goes | What the app expects |
 |---|---|---|
-| bStocks addresses | `src/lib/bscCatalog.json` carries the four verified addresses | The app and deployment tools share the fixed catalog |
+| Public project wallet | `src/lib/constant.ts` | `cogenta.ai` and its public BSC address appear on the signed-out About page |
+| bStocks addresses | `src/lib/constant.ts` carries the four verified addresses | The app and deployment tools share the fixed catalog |
 | Price source | `src/lib/prices.ts` | Currently GeckoTerminal by token address. Change it only if bStocks have no DEX pools there |
 | Contract address and ABI | `NEXT_PUBLIC_BASKETS_ADDRESS` awaits the BSC deployment. The generated ABI is already in use | `publish(Position[] positions, string title, string note, uint256 parentId)`, with position weights totaling 10,000 basis points |
 | `X_BEARER_TOKEN` | Private environment handoff to Ayush | The [recent search check](docs/launch-checklist.md#shikhars-release-handoff) can confirm access before hosted setup |
@@ -81,23 +82,32 @@ Done and on `main`. "You" in the tables above is Ayush.
 | `BasketBuy`, `EligibilityCheck` | ⏸ Deferred | Buy route decision (after submission) |
 | 30 Agent ID holders and final submission | ⏳ To do | Shared with Shikhar. [Submission copy and outreach drafts](docs/launch-checklist.md#submission-copy-and-release-evidence). Cutoff Dec 9, 08:00 UTC |
 
-## Progress: Shikhar's side (updated 2026-12-04)
+## Progress: Shikhar's side (updated 2026-12-06)
 
-Merged to `main` from `feat/contracts-in-place`.
+✅ Complete · 🟡 In progress · ⬜ Pending · ⏸ Deferred. A local test or prepared command is listed separately from a live release result.
 
-| Area | Status | What's done | Files |
-|---|---|---|---|
-| Contract | ✅ Done | `AgentBaskets.sol` with Agent ID gate, `publish`, `copy`, events, no owner, upgrade or fund handling. Unit tests, BSC fork test, mock registry and measured gas | `contracts/src/`, `contracts/test/` |
-| Chain code | ✅ Done | `chain.ts` (registry, basket address from env, ABI), generated ABI, `agentId.ts`, single-basket read route | `src/lib/chain.ts`, `src/lib/agentBasketsAbi.ts`, `src/app/api/baskets/[contract]/[id]/route.ts` |
-| bStocks | ✅ Done | Four verified BSC addresses (NVDA, TSLA, AAPL, AMZN) with symbol and decimals checked. GeckoTerminal confirmed as price source | `src/lib/bscCatalog.json`, `src/lib/bstocks.ts` |
-| Release tooling | ✅ Done | Local Anvil fixture, preflight, deployment plan, holder proof, activity tally, CI workflow | `contracts/script/`, `.github/workflows/checks.yml` |
-| Compliance text | 🟡 Drafted | Owner-permissions statement and submission wording, to confirm once deployed | `contracts/README.md`, `docs/launch-checklist.md` |
-| Identity | 🟡 Partly | Official Agent ID registry confirmed on BSC. A real holder publish/copy receipt is still to record | `contracts/script/holder-proof.mjs` |
-| Deploy | ⏳ To do | BSC mainnet deploy and BscScan verification | |
-| Registry and contract setup | ⏳ To do | Register the deployed address for the hackathon | |
-| Buy flow | ⏳ To do / deferred | Buy route (A, B or C) and `/api/quote` not started. Deferred to after submission | |
-| Feed token | 🟡 Check ready | Run the [recent-search access check](docs/launch-checklist.md#shikhars-release-handoff) with `X_BEARER_TOKEN` and share it privately | `scripts/check-x.mjs` |
-| Shared | ⏳ To do | 30 Agent ID holder outreach, X post, final submission | |
+| Area | Status | Evidence or remaining action |
+|---|---|---|
+| Agentic Wallet and Agent ID | ✅ Complete | Claimed `cogenta.ai` in Binance. The official BSC registry returned `balanceOf = 1` for the project wallet. |
+| Public project wallet | ✅ Complete on release branch | The name and address are in [`constant.ts`](src/lib/constant.ts), with a signed-out [About page](src/app/about/page.tsx) and a BscScan link. |
+| Contract implementation | ✅ Complete | [`AgentBaskets.sol`](contracts/src/AgentBaskets.sol) implements holder-gated publish and copy, attribution and public reads. Unit tests, BSC fork tests and the release rehearsal passed. |
+| Chain integration | ✅ Complete | ABI, registry check, basket reads and receipt lookup are implemented. Ayush will set the deployment address in the hosted environment after handoff. |
+| bStocks catalog and prices | ✅ Complete for this release | Four BSC addresses verified for symbol and decimals. GeckoTerminal supplies reference prices. Trade eligibility and swap testing belong to the deferred buy flow. |
+| Release tools | ✅ Complete | Deployment plan, exact receipt verification, holder preflight, activity tally and CI are available. [Release commands](contracts/README.md#mainnet-preflight-and-activity-evidence) |
+| Deploy and verify | 🟡 Deployment inputs checked | Approve the BSC mainnet deployment, verify the source on BscScan, and give Ayush the contract address, deployment block and creation hash. |
+| Real holder signing | 🟡 Fork simulation passed | From `cogenta.ai`, approve a real publish. Have a second eligible holder copy it. Save the wallet route, basket URL and both transaction hashes. |
+| Owner permissions and Agent ID description | 🟡 Drafted | Check the prepared copy against the verified deployment before submitting. [Submission wording](docs/launch-checklist.md#submission-copy-and-release-evidence) |
+| X bearer token | 🟡 Access check ready | Run [`check-x.mjs`](scripts/check-x.mjs) against the project's real token, then hand it to Ayush privately. Live access remains unverified. |
+| Holder outreach and activity tally | 🟡 Invite drafted | Recruit real Agent ID holders, reconcile qualifying transactions against the submitted contract, and record the actual count. The Innovation Award requires 30 qualifying addresses. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf) |
+| Final submission and X promotion | 🟡 Copy prepared | Submit the public site, verified contract and Agent ID description with the live evidence. Publish the X post and send its URL to the separate promotion survey if entering that campaign. |
+| Buy flow | ⏸ Deferred | Decide on a route and verify eligibility, swap support, quotes and settlement after submission. |
+
+### Shikhar’s next actions
+
+1. Deploy and verify the contract, then give Ayush the public handoff details.
+2. Check the X bearer token and pass it to Ayush privately. This can run in parallel with deployment.
+3. Publish from `cogenta.ai` and have a second holder copy the basket once the hosted app is ready.
+4. Reconcile holder activity and submit with Ayush using the actual live evidence. [Launch checklist](docs/launch-checklist.md)
 
 Shikhar also built these app pieces on the branch: `/explore`, `/about`, `/basket/[contract]/[id]`, `PublishButton`, `ConfirmModal`, `CopyBasket`, `ShareBasket`, `WalletAction` (replaces `TxStatus`), plus the switch to pnpm.
 

@@ -1,3 +1,4 @@
+import { BSC_EXPLORER_ORIGIN } from "../src/lib/constant.ts";
 import { parseArgs } from "node:util";
 import { isAddressEqual, isHash } from "viem";
 
@@ -43,7 +44,7 @@ if (!Array.isArray(basket.positions) || basket.positions.length < 1 || basket.po
 if (typeof basket.transaction !== "string" || !isHash(basket.transaction)) {
   throw new Error("The basket API could not resolve a publication receipt. Check that the BSC RPC supports eth_getLogs.");
 }
-const receipt = "https://bscscan.com/tx/" + basket.transaction;
+const receipt = BSC_EXPLORER_ORIGIN + "/tx/" + basket.transaction;
 if (!html.includes("Allocation and sources") || !html.includes(values.local ? basket.transaction : receipt)) {
   throw new Error("The signed-out page did not show the allocation and publication receipt.");
 }

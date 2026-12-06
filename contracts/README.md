@@ -19,8 +19,8 @@ node contracts/script/export-abi.mjs --check
 ## Test against BSC state
 
 ```sh
-forge test --root contracts --fork-url "https://bsc-dataseed.bnbchain.org" \
-  --fork-block-number 137255103 --match-contract BscForkTest -vv
+pnpm contracts:fork --fork-url "https://bsc-dataseed.bnbchain.org" \
+  --fork-block-number 137255103 -vv
 ```
 
 The fork test reads the official registry and four catalog tokens, deploys the project contract within the local fork, and confirms that the real registry rejects an unregistered caller. Use an RPC with historical state for the pinned block. A regular `pnpm contracts:test` run skips this fork test. [BNB Chain RPC endpoints](https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/)

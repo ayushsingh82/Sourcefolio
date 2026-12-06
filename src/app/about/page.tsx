@@ -1,5 +1,5 @@
 import { AGENT_ID_ADDRESS, BASKETS_ADDRESS, explorerTx } from "@/lib/chain";
-import { PROJECT_AGENT_WALLET } from "@/lib/projectWallet";
+import { BSC_EXPLORER_ORIGIN, PROJECT_AGENT_WALLET } from "@/lib/constant";
 import { AppNav } from "@/components/AppNav";
 import { RiskNotice } from "@/components/RiskNotice";
 
@@ -26,7 +26,7 @@ export default function About() {
             <div>
               <dt className="font-semibold">Public wallet address</dt>
               <dd className="break-all">
-                <a className="font-mono underline" href={`https://bscscan.com/address/${PROJECT_AGENT_WALLET.address}`} target="_blank" rel="noreferrer">
+                <a className="font-mono underline" href={`${BSC_EXPLORER_ORIGIN}/address/${PROJECT_AGENT_WALLET.address}`} target="_blank" rel="noreferrer">
                   {PROJECT_AGENT_WALLET.address}
                 </a>
               </dd>
@@ -44,7 +44,7 @@ export default function About() {
               <dt className="font-semibold">Agent Baskets</dt>
               <dd className="break-all">
                 {BASKETS_ADDRESS ? publicExplorer
-                  ? <a className="underline" href={`https://bscscan.com/address/${BASKETS_ADDRESS}`} target="_blank" rel="noreferrer">{BASKETS_ADDRESS}</a>
+                  ? <a className="underline" href={`${BSC_EXPLORER_ORIGIN}/address/${BASKETS_ADDRESS}`} target="_blank" rel="noreferrer">{BASKETS_ADDRESS}</a>
                   : <code>{BASKETS_ADDRESS}</code>
                   : "Deployment address pending."}
               </dd>

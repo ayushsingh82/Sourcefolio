@@ -167,8 +167,8 @@ Never commit `.env.local` or paste secrets in issues or chat.
 Fork test against live BSC state:
 
 ```sh
-forge test --root contracts --fork-url "https://bsc-dataseed.bnbchain.org" \
-  --fork-block-number 137255103 --match-contract BscForkTest -vv
+pnpm contracts:fork --fork-url "https://bsc-dataseed.bnbchain.org" \
+  --fork-block-number 137255103 -vv
 ```
 
 CI ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)) runs on pushes to `main` and `feat/**` and on pull requests.
