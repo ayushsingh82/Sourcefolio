@@ -1,8 +1,8 @@
-# Agent Baskets development roadmap
+# Sourcefolio development roadmap
 
 [Project docs](README.md) · [Feature plan](features.md) · [Implementation plan](implementation-plan.md) · [Launch checklist](launch-checklist.md)
 
-Agent Baskets starts with a complete publish-and-copy journey for bStocks research. After that, the product grows around following changes to a thesis, discovering credible research, and eventually acting on an allocation through a supported wallet and venue. Each release leaves users with something they can use while the next one is in development. [Product spec](product.md)
+Sourcefolio starts with a complete publish-and-copy journey for bStocks research. After that, the product grows around following changes to a thesis, discovering credible research, and eventually acting on an allocation through a supported wallet and venue. Each release leaves users with something they can use while the next one is in development. [Product spec](product.md)
 
 **Current branch on December 4, 2026.** The registry, evidence-preserving Desk, public reader, copy and reopen run end to end on Anvil. Release tooling now checks the deployed bytecode, matches a wallet receipt to the approved action and filters the submission tally. The open gates are the mainnet deployment, a hosted real X-to-Claude draft, an independent holder rehearsal and a public source link. [Verification evidence](launch-checklist.md#december-4-verification)
 

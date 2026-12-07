@@ -1,4 +1,4 @@
-# Agent Baskets contracts
+# Sourcefolio contracts
 
 `AgentBaskets.sol` stores immutable research allocations and records one attributed copy per holder and original. The constructor fixes the Agent ID registry and four assets. It has no owner, upgrade controls, or funds-handling functions.
 
@@ -45,8 +45,8 @@ In the Desk, publish a manually reviewed basket from the first wallet. Open its 
 ```sh
 node contracts/script/preflight.mjs
 node contracts/script/preflight.mjs --holder "$HOLDER_ADDRESS"
-node contracts/script/deployment-plan.mjs > /tmp/agent-baskets-deployment.json
-node contracts/script/deployment-plan.mjs --receipt "$DEPLOY_TX_HASH" > /tmp/agent-baskets-handoff.json
+node contracts/script/deployment-plan.mjs > /tmp/sourcefolio-deployment.json
+node contracts/script/deployment-plan.mjs --receipt "$DEPLOY_TX_HASH" > /tmp/sourcefolio-handoff.json
 node contracts/script/preflight.mjs "$BASKETS_ADDRESS" --holder "$HOLDER_ADDRESS"
 node contracts/script/activity.mjs "$BASKETS_ADDRESS" "$FIRST_BLOCK" "$LAST_BLOCK" \
   2026-11-18T08:00:00Z 2026-12-09T08:00:00Z
@@ -60,7 +60,7 @@ For manual BscScan verification, export the compiler input from the same checkou
 
 ```sh
 forge verify-contract --root contracts --chain 56 --show-standard-json-input \
-  "$BASKETS_ADDRESS" src/AgentBaskets.sol:AgentBaskets > /tmp/agent-baskets-standard-input.json
+  "$BASKETS_ADDRESS" src/AgentBaskets.sol:AgentBaskets > /tmp/sourcefolio-standard-input.json
 ```
 
 The unsigned deployment plan includes the compiler version, EVM version, fully qualified contract name, and constructor arguments. Use its settings with the exported input. [Foundry verification reference](https://foundry-rs.github.io/foundry/forge_verify/verify/struct.VerifyArgs.html)

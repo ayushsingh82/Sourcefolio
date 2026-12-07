@@ -1,4 +1,4 @@
-# Agent Baskets project review
+# Sourcefolio project review
 
 **Verdict:** Continue. Build the two-holder research and publication loop first. Keep bStocks as the asset universe and keep execution in the product roadmap. Make the deadline decision on signing, live use and evidence, because those are what the current prototype has yet to demonstrate.
 
@@ -34,6 +34,6 @@ The reviewed app commit was `b0d088c`. On December 3, lint and a production buil
 
 ## What I would tell the judges
 
-> Agent Baskets turns market discussion into a sourced allocation. A publisher reviews the draft and signs it from an Agent ID wallet. Anyone can inspect the published record. Another holder can copy it into their Desk with the original attribution intact.
+> Sourcefolio turns market discussion into a sourced allocation. A publisher reviews the draft and signs it from an Agent ID wallet. Anyone can inspect the published record. Another holder can copy it into their Desk with the original attribution intact.
 
 Demonstrate the claim with one real publication, a second holder's copy, and a public link a judge can open without wallet setup. Show the verified contract and actual wallet path. The current landing and older README describe some future capabilities in the present tense. Those claims need to match the release before submission. [Landing copy](../src/components/landing/Sections.tsx) · [Release acceptance](launch-checklist.md#submission-evidence)

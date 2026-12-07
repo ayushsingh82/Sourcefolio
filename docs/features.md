@@ -1,4 +1,4 @@
-# Agent Baskets feature plan
+# Sourcefolio feature plan
 
 [Roadmap and percentages](phases.md) · [Screen flows](product.md) · [Implementation plan](implementation-plan.md)
 

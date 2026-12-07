@@ -1,4 +1,4 @@
-# Agent Baskets repository layout
+# Sourcefolio repository layout
 
 **Decision on December 4, 2026:** keep the Next.js app at the repository root and add a sibling `contracts/` Foundry project. This gives Solidity its own build and test commands and keeps the existing Next.js build root, lockfile and import paths. [Feature scope](features.md) · [Technical design](architecture.md) · [Development phases](phases.md)
 

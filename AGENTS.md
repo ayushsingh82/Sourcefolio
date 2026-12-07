@@ -1,10 +1,10 @@
-# Agent Baskets workflow
+# Sourcefolio workflow
 
 ## Skill routing
 
 Choose the workflow by the deliverable the user requests. An explicit skill choice in the prompt overrides these defaults. The CodeGraph guidance inherited from Codex still applies.
 
-| Requested work | Default workflow | Agent Baskets example |
+| Requested work | Default workflow | Sourcefolio example |
 |---|---|---|
 | Product direction, requirements or a feature spec | gstack `office-hours` to evaluate an idea, `spec` to turn it into a buildable feature | Decide what Copy to Desk should do and write its acceptance criteria |
 | Architecture, migration design or a phase plan | gstack `plan-eng-review` | Plan the Foundry contract, ABI handoff and release sequence |

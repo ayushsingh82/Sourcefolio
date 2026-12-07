@@ -92,7 +92,7 @@ Tests (Foundry): reverts without Agent ID, weight-sum validation, duplicates, co
 ## 4. Repo layout
 
 ```
-agent-baskets/                 (new Next.js app, name has no "Binance" or "BNB")
+sourcefolio/                 (new Next.js app, name has no "Binance" or "BNB")
 ├─ contracts/                  Foundry project
 │  ├─ src/AgentBaskets.sol
 │  ├─ test/AgentBaskets.t.sol

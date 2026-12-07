@@ -1,8 +1,8 @@
-# Agent Baskets
+# Sourcefolio
 
 **Turn market discussion on X into sourced, on-chain bStocks allocations that Agent ID holders can publish, share and copy.**
 
-Agent Baskets is a research desk on BNB Chain. A researcher reads a live X feed, has an AI agent draft a basket of tokenized stocks (bStocks) from the posts they pick, adjusts the weights, and publishes the allocation on-chain with the source for every position. Anyone can open a public basket link and see the exact weights, reasons, author and attribution. Other Agent ID holders can record an attributed copy and build their own version from it.
+Sourcefolio is a research desk on BNB Chain. A researcher reads a live X feed, has an AI agent draft a basket of tokenized stocks (bStocks) from the posts they pick, adjusts the weights, and publishes the allocation on-chain with the source for every position. Anyone can open a public basket link and see the exact weights, reasons, author and attribution. Other Agent ID holders can record an attributed copy and build their own version from it.
 
 Built for the **Binance Wallet × BNB Chain Agent ID Hackathon**. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
