@@ -238,7 +238,7 @@ export function Footer() {
           {BASKETS_ADDRESS && (
             <p className="text-sm">
               Contract on BNB Smart Chain:{" "}
-              <a href={`https://bscscan.com/address/${BASKETS_ADDRESS}`} target="_blank" rel="noreferrer" className="break-all font-mono underline">{BASKETS_ADDRESS}</a>
+              <a href={`${BSC_EXPLORER_ORIGIN}/address/${BASKETS_ADDRESS}`} target="_blank" rel="noreferrer" className="break-all font-mono underline">{BASKETS_ADDRESS}</a>
             </p>
           )}
           <RiskNotice className="max-w-[760px] !text-white/80" />

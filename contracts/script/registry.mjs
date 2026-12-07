@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createPublicClient, http, isAddressEqual, pad, parseAbi } from "viem";
 import { bsc } from "viem/chains";
+import { BSC_MAINNET_BASKETS_ADDRESS, BSC_MAINNET_BASKETS_METADATA_HASH } from "../../src/lib/constant.ts";
 import { officialRegistry, tokens } from "./catalog.mjs";
 
 export const client = createPublicClient({
@@ -25,6 +26,13 @@ export async function requireBsc() {
   return chainId;
 }
 
+export function releaseBytecode(bytecode, address) {
+  if (!isAddressEqual(address, BSC_MAINNET_BASKETS_ADDRESS)) return bytecode;
+  // Remix compiled from contracts/src instead of Foundry's src, changing the IPFS metadata hash.
+  return bytecode.replace(/(a2646970667358221220)[0-9a-f]{64}(64736f6c63430008180033)$/i,
+    (_, prefix, suffix) => prefix + BSC_MAINNET_BASKETS_METADATA_HASH + suffix);
+}
+
 export async function verifyRegistry(address, artifact) {
   // At present AgentBaskets has one immutable value, the Agent ID registry address.
   const immutable = Object.values(artifact.deployedBytecode.immutableReferences ?? {});
@@ -39,7 +47,7 @@ export async function verifyRegistry(address, artifact) {
   }
 
   const code = await client.getCode({ address });
-  if (!code || code.toLowerCase() !== expected.toLowerCase()) {
+  if (!code || code.toLowerCase() !== releaseBytecode(expected, address).toLowerCase()) {
     throw new Error("Deployed bytecode does not match this AgentBaskets build and the official registry.");
   }
 

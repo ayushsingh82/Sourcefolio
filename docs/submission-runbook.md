@@ -21,7 +21,9 @@ The deployer and holder can be separate wallets. The deployer pays for contract 
 
 ## 2. Shikhar deploys once and verifies the source
 
-Use the source commit agreed with Ayush. `feat/shikhar-release-handoff` contains the checked release tooling. If an exact project deployment already exists, get its creation hash and start at receipt verification. Keep that address for the website and pilot.
+Sourcefolio's production contract is already deployed on chain 56 at `0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41`, block `137994709`. The creation receipt and deployed bytecode passed the release check. Sourcify publishes the exact Remix sources and compiler input. Use this deployment for the website and pilot. [Creation receipt](https://bscscan.com/tx/0x918023b4566de5917d2acb6663f00ad463f588f9e35b9a5251c2707505e09048) · [Sourcify verification](https://repo.sourcify.dev/56/0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41)
+
+The creation commands below are for a future deployment. For the existing deployment, start with the receipt check.
 
 ```sh
 git rev-parse HEAD
@@ -47,13 +49,13 @@ cast send --rpc-url "$BSC_RPC_URL" --from "$DEPLOYER_ADDRESS" --ledger \
 The Binance Agentic Wallet Developer Mode command for a holder takes an existing contract as its target. Use the separate deployment wallet for creation. After the creation receipt succeeds, record its transaction hash and run the receipt check. This checks exact constructor calldata and deployed runtime and records the official registry, catalog, address, block and actual fee. [Deployment tooling](../contracts/README.md#mainnet-preflight-and-activity-evidence)
 
 ```sh
-DEPLOY_TX_HASH='PASTE_CREATION_TRANSACTION_HASH'
+DEPLOY_TX_HASH='0x918023b4566de5917d2acb6663f00ad463f588f9e35b9a5251c2707505e09048'
 node contracts/script/deployment-plan.mjs --receipt "$DEPLOY_TX_HASH" \
   > /tmp/agent-baskets-handoff.json
 BASKETS_ADDRESS=$(jq -er '.contractAddress' /tmp/agent-baskets-handoff.json)
 node contracts/script/preflight.mjs "$BASKETS_ADDRESS" --holder "$HOLDER_ADDRESS"
-forge verify-contract --root contracts --chain 56 --show-standard-json-input \
-  "$BASKETS_ADDRESS" src/AgentBaskets.sol:AgentBaskets \
+curl -fsS "https://sourcify.dev/server/v2/contract/56/$BASKETS_ADDRESS?fields=stdJsonInput" \
+  | jq -e '.stdJsonInput | select(.language == "Solidity")' \
   > /tmp/agent-baskets-standard-input.json
 ```
 
@@ -66,7 +68,7 @@ Import the standalone GitHub repo in the team’s Vercel project with Next.js au
 | Variable | Value |
 |---|---|
 | `SITE_URL` | The public production origin, such as `https://your-project.vercel.app` |
-| `NEXT_PUBLIC_BASKETS_ADDRESS` | The exact verified project contract address |
+| `NEXT_PUBLIC_BASKETS_ADDRESS` | Leave unset to use the [mainnet deployment in constant.ts](../src/lib/constant.ts). Remove any rehearsal override from the production environment. |
 | `NEXT_PUBLIC_BSC_RPC_URL` | A browser-safe BSC mainnet RPC. Values here are public. |
 | `BSC_RPC_URL` | A server-only BSC mainnet endpoint with `eth_getLogs` support |
 | `NEXT_PUBLIC_WRITES_PAUSED` | Leave unset to enable writes |
@@ -113,5 +115,5 @@ Set `REQUEST_ID` locally from your successful preview and `TX_HASH` from the min
    jq '{firstBlock,lastBlock,uniqueHolders,counts,excluded}' /tmp/agent-baskets-activity.json
    ```
 
-3. One teammate submits **Agent Baskets**, the public site URL, verified contract address and Agent ID usage description. Use the [prepared wording](launch-checklist.md#submission-copy-and-release-evidence). Have the public basket, publish and copy hashes, dated tally and actual demo ready for any supporting fields. Save the completed form confirmation. The announcement links the form but its signed-in fields still need checking by the submitter. [Official project form](https://app.binance.com/uni-qr/user-survey/fb26d2bd25e04329b1ba77c7b3811d23)
+3. One teammate submits **Sourcefolio**, the public site URL, verified contract address and Agent ID usage description. Use the [prepared wording](launch-checklist.md#submission-copy-and-release-evidence). Have the public basket, publish and copy hashes, dated tally and actual demo ready for any supporting fields. Save the completed form confirmation. The announcement links the form but its signed-in fields still need checking by the submitter. [Official project form](https://app.binance.com/uni-qr/user-survey/fb26d2bd25e04329b1ba77c7b3811d23)
 4. If you enter the separate community campaign, use the live basket link in your X post with `#BinanceWalletHackathon` and `#AgenticWallet`, then submit the post URL through the campaign survey. [Promotion instructions](launch-checklist.md#outreach-drafts) · [Campaign survey](https://app.binance.com/uni-qr/user-survey/ff6832f8d2984af289068c9450a3c98c)

@@ -142,7 +142,7 @@ See [`.env.example`](.env.example) for the full list.
 | Variable | Scope | Purpose |
 |---|---|---|
 | `SITE_URL` | Build | Public origin used for social share previews. Set it before the hosted build. |
-| `NEXT_PUBLIC_BASKETS_ADDRESS` | Public | Deployed `AgentBaskets` address. Leave it empty for a read-only preview. |
+| `NEXT_PUBLIC_BASKETS_ADDRESS` | Public | Optional contract override for rehearsals. Mainnet builds default to the deployment in [constant.ts](src/lib/constant.ts). |
 | `NEXT_PUBLIC_READABLE_BASKETS_ADDRESSES` | Public | Extra registries whose baskets can still be read (comma-separated). |
 | `NEXT_PUBLIC_BSC_RPC_URL` | Public | Browser RPC. Anything in this URL is visible to users. |
 | `NEXT_PUBLIC_WRITES_PAUSED` | Public | Set to `1` to pause new wallet writes while keeping reads available. |
@@ -197,7 +197,7 @@ CI ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)) runs on push
 
 1. Deploy `AgentBaskets` to BSC with the official Agent ID registry and the four catalog tokens, then verify the source on BscScan.
 2. Run the preflight and holder-proof scripts against the deployment ([instructions](contracts/README.md#mainnet-preflight-and-activity-evidence)).
-3. Deploy the app to Vercel, set the environment variables above, and set `NEXT_PUBLIC_BASKETS_ADDRESS` before building.
+3. Deploy the app to Vercel with the environment variables above. Leave `NEXT_PUBLIC_BASKETS_ADDRESS` empty to use the configured mainnet deployment. Set `NEXT_PUBLIC_WRITES_PAUSED=1` for a read-only preview.
 4. Verify the actual public basket URL in a fresh browser and run the signed-out release check.
 
 ```sh

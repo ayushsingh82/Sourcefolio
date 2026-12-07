@@ -1,6 +1,6 @@
 import { getAddress, isAddress, parseAbi, type Address } from "viem";
 import { bsc } from "viem/chains";
-import { BSC_CATALOG, BSC_EXPLORER_ORIGIN } from "@/lib/constant";
+import { BSC_CATALOG, BSC_EXPLORER_ORIGIN, BSC_MAINNET_BASKETS_ADDRESS } from "@/lib/constant";
 
 export { basketsAbi } from "@/lib/agentBasketsAbi";
 export const chain = bsc;
@@ -17,7 +17,8 @@ function configuredAddress(value: string | undefined): Address | undefined {
   return value && isAddress(value, { strict: false }) ? getAddress(value) : undefined;
 }
 
-export const BASKETS_ADDRESS = configuredAddress(process.env.NEXT_PUBLIC_BASKETS_ADDRESS);
+export const BASKETS_ADDRESS = configuredAddress(process.env.NEXT_PUBLIC_BASKETS_ADDRESS)
+  ?? (localRpc ? undefined : BSC_MAINNET_BASKETS_ADDRESS);
 const readableContracts = (process.env.NEXT_PUBLIC_READABLE_BASKETS_ADDRESSES ?? "")
   .split(",").flatMap((entry) => configuredAddress(entry.trim()) ?? []);
 export function configuredBasket(value: string): Address | undefined {
