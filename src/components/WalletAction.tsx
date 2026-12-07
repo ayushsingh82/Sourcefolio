@@ -139,7 +139,7 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
   return (
     <div className="space-y-2">
       {pending ? (
-        <div className="space-y-2 rounded-2xl bg-[#fff8dc] p-4 text-sm" aria-live="polite">
+        <div className="space-y-2 rounded-2xl bg-[#f3f5ff] p-4 text-sm" aria-live="polite">
           {confirmed ?? <p>{final
             ? "This transaction did not record the reviewed action."
             : problem ? "Confirmation is unresolved. Check the transaction again before sending another."
@@ -167,14 +167,14 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
               if (existing) setPending(existing);
               else { write.reset(); setReview(data); }
             }}
-            className="w-full rounded-full bg-[#F0B90B] px-5 py-3 text-sm font-semibold text-[#17171a] hover:bg-[#e0ab00] disabled:opacity-50"
+            className="w-full rounded-full bg-[#0000FF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0000cc] disabled:opacity-50"
           >
             {label}
           </button>
-          {(writesPaused || reason) && <p className="text-xs text-[#6b6a63]">
+          {(writesPaused || reason) && <p className="text-xs text-[#6b6b73]">
             {writesPaused ? "Wallet writes are paused. You can still build and read baskets." : reason}
           </p>}
-          {otherTab && <p role="status" className="text-xs text-[#6b6a63]">Check the wallet request in your other tab.</p>}
+          {otherTab && <p role="status" className="text-xs text-[#6b6b73]">Check the wallet request in your other tab.</p>}
         </>
       )}
       {review && !pending ? (
@@ -187,7 +187,7 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
           onClose={() => setReview(undefined)}
         >
           {children}
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-[#6b6a63]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-[#6b6b73]">
             <dt>Network</dt><dd>BNB Smart Chain</dd>
             <dt>From</dt><dd className="break-all font-mono">{account}</dd>
             <dt>Target</dt><dd className="break-all font-mono">{target}</dd>

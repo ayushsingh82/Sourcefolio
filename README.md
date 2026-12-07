@@ -29,7 +29,7 @@ Built for the **Binance Wallet × BNB Chain Agent ID Hackathon**. [Official rule
 
 | Feature | Description |
 |---|---|
-| **Research Desk** (`/desk`) | A live X feed from accounts you follow or a cashtag search, next to the basket you're building. |
+| **Research Desk** (`/app`) | A live X feed from accounts you follow or a cashtag search, next to the basket you're building. |
 | **AI drafting** | Claude drafts an allocation from the posts you select. The output is checked for supported tokens only, a real cited post for each position, and weights that total 100%. |
 | **Basket editor** | Whole-percent weights that always total exactly 100%, up to 4 positions, with live indicative prices. Your draft is saved in the browser across reloads. |
 | **Agent ID gate** | Publishing and copying require the connected wallet to hold an Agent ID. The contract checks this on-chain, and the UI checks it before you sign. |

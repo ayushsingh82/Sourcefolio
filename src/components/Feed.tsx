@@ -16,7 +16,7 @@ function Text({ text }: { text: string }) {
   const parts = text.split(/(\$[A-Za-z]{1,6}\b)/g);
   return (
     <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-[#17171a]">
-      {parts.map((p, i) => (p.startsWith("$") ? <b key={i} className="text-[#7a5a00]">{p}</b> : p))}
+      {parts.map((p, i) => (p.startsWith("$") ? <b key={i} className="text-[#0000FF]">{p}</b> : p))}
     </p>
   );
 }
@@ -36,20 +36,20 @@ function PostCard({ post, quotes, sample, onAdd, selected, onSelect }: {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={post.author.avatar} alt="" className="h-9 w-9 rounded-full" />
         ) : (
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#fff3c4] font-semibold text-[#7a5a00]">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#eef1ff] font-semibold text-[#0000FF]">
             {post.author.name.slice(0, 1)}
           </span>
         )}
         <span className="min-w-0 flex-1 truncate">
           <b className="font-semibold">{post.author.name}</b>{" "}
-          <span className="text-[#8e8a76]" suppressHydrationWarning>
+          <span className="text-[#8e8d88]" suppressHydrationWarning>
             @{post.author.handle} · {ago(post.timestamp)}
           </span>
         </span>
         {sample ? (
-          <span className="rounded-full bg-[#f3f1e8] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#8e8a76]">sample</span>
+          <span className="rounded-full bg-[#f2f2f0] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#8e8d88]">sample</span>
         ) : (
-          <a href={post.url} target="_blank" rel="noreferrer" className="text-xs text-[#8e8a76] hover:text-[#17171a]">
+          <a href={post.url} target="_blank" rel="noreferrer" className="text-xs text-[#8e8d88] hover:text-[#17171a]">
             View on X ↗
           </a>
         )}
@@ -63,9 +63,9 @@ function PostCard({ post, quotes, sample, onAdd, selected, onSelect }: {
         </div>
       ) : null}
       {post.tickers.length > 0 && (
-        <label className="flex w-fit items-center gap-2 text-xs text-[#6b6a63]">
+        <label className="flex w-fit items-center gap-2 text-xs text-[#6b6b73]">
           <input type="checkbox" aria-label={`Include @${post.author.handle} post in draft`} checked={selected}
-            onChange={() => onSelect(post.id)} className="accent-[#F0B90B]" />
+            onChange={() => onSelect(post.id)} className="accent-[#0000FF]" />
           Include in draft
         </label>
       )}

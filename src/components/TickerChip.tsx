@@ -1,5 +1,6 @@
 "use client";
 
+import { StockLogo } from "@/components/StockLogo";
 import type { Quote } from "@/lib/prices";
 
 const usd = (n: number) => `$${n >= 1000 ? Math.round(n).toLocaleString("en-US") : n.toFixed(2)}`;
@@ -18,8 +19,9 @@ export function TickerChip({ ticker, quote, onAdd }: { ticker: string; quote?: Q
 
   const body = (
     <>
+      <StockLogo ticker={ticker} className="-ml-1" />
       <span className="font-semibold">${ticker}</span>
-      {quote?.priceUsd != null ? <span className="text-[#3d3a2c]">{usd(quote.priceUsd)}</span> : <span className="text-[#8e8a76]">no price</span>}
+      {quote?.priceUsd != null ? <span className="text-[#3d3d45]">{usd(quote.priceUsd)}</span> : <span className="text-[#8e8d88]">no price</span>}
       {change != null ? (
         <span className={up ? "text-emerald-600" : "text-rose-500"}>
           {up ? "▲" : "▼"}
@@ -31,13 +33,13 @@ export function TickerChip({ ticker, quote, onAdd }: { ticker: string; quote?: Q
           Stale · {age(quote?.updatedAt ?? null)}
         </span>
       ) : null}
-      {onAdd ? <span className="ml-0.5 text-[#7a5a00]">+</span> : null}
+      {onAdd ? <span className="ml-0.5 text-[#0000FF]">+</span> : null}
     </>
   );
 
   const cls =
     "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 transition-colors " +
-    (status === "stale" ? "bg-amber-50 ring-amber-200 " : status === "missing" ? "bg-[#f3f1e8] ring-[#e6e2d2] " : "bg-[#fff3c4] ring-[#f0e3b0] ");
+    (status === "stale" ? "bg-amber-50 ring-amber-200 " : status === "missing" ? "bg-[#f2f2f0] ring-[#e5e5e2] " : "bg-[#eef1ff] ring-[#e3e7f5] ");
 
   const title = status === "stale"
     ? "Last known indicative DEX quote"
@@ -46,7 +48,7 @@ export function TickerChip({ ticker, quote, onAdd }: { ticker: string; quote?: Q
 
 
   return onAdd ? (
-    <button type="button" title={`${title}. Add to basket`} onClick={() => onAdd(ticker)} className={`${cls} hover:bg-[#ffe98a]`}>
+    <button type="button" title={`${title}. Add to basket`} onClick={() => onAdd(ticker)} className={`${cls} hover:bg-[#dde3ff]`}>
       {body}
     </button>
   ) : (

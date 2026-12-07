@@ -5,7 +5,7 @@ import { configuredBasket, parseBasketId } from "@/lib/chain";
 type Query = Promise<{ from?: string | string[] }>;
 
 export default function DeskPage({ searchParams }: { searchParams: Query }) {
-  return <Suspense fallback={<main className="p-5">Opening the Desk…</main>}><DeskWithCopy searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<main className="p-5">Opening your dashboard…</main>}><DeskWithCopy searchParams={searchParams} /></Suspense>;
 }
 
 async function DeskWithCopy({ searchParams }: { searchParams: Query }) {

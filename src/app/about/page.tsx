@@ -1,15 +1,16 @@
 import { AGENT_ID_ADDRESS, BASKETS_ADDRESS, explorerTx } from "@/lib/chain";
+import { AppFooter } from "@/components/AppFooter";
 import { AppNav } from "@/components/AppNav";
 import { RiskNotice } from "@/components/RiskNotice";
 
 export default function About() {
   const publicExplorer = explorerTx("") !== null;
   return (
-    <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
+    <div className="flex min-h-dvh flex-col bg-[#fdfdfc] lg:pl-64">
     <AppNav active="/about" />
     <main className="mx-auto w-full max-w-3xl space-y-6 p-5 sm:p-8">
       <h1 className="text-3xl font-semibold tracking-tight">About Sourcefolio</h1>
-      <div className="space-y-5 rounded-[28px] bg-white p-5 ring-1 ring-[#f0e3b0] sm:p-7">
+      <div className="space-y-5 rounded-[28px] bg-white p-5 ring-1 ring-[#e3e7f5] sm:p-7">
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">How Agent ID is used</h2>
           <p>Anyone can read a published basket. Publishing and copying require a wallet that holds an Agent ID. The registry checks the transaction sender at the time of each action.</p>
@@ -39,6 +40,7 @@ export default function About() {
         <RiskNotice />
       </div>
     </main>
+      <AppFooter />
     </div>
   );
 }

@@ -19,7 +19,7 @@ export function CopyBasket({ target, id, author }: { target: Address; id: string
     chainId: chain.id,
     query: { enabled: Boolean(account && !own && chainId === chain.id), retry: 1 },
   });
-  const open = <Link href={`/desk?from=${target.toLowerCase()}:${id}`} className="inline-block rounded-full bg-[#17171a] px-5 py-3 text-sm font-semibold text-[#F0B90B]">Open in Desk</Link>;
+  const open = <Link href={`/app?from=${target.toLowerCase()}:${id}`} className="inline-block rounded-full bg-[#0000FF] px-5 py-3 text-sm font-semibold text-white">Open in Desk</Link>;
   if (account && chainId === chain.id && (own || copied.data)) return open;
 
   return (
@@ -43,7 +43,7 @@ export function CopyBasket({ target, id, author }: { target: Address; id: string
             return log ? open : null;
           }}
         >
-          <p className="text-sm">This records your copy and opens the original allocation and sources in the Desk.</p>
+          <p className="text-sm">This records your copy and opens the original allocation and sources in your dashboard.</p>
         </WalletAction>
       ) : <p className="text-sm">Checking for an existing copy…</p>}
     </AgentIdGate>

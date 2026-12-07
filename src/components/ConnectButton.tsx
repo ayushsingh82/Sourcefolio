@@ -17,7 +17,7 @@ export function ConnectButton() {
 
   // Wallet state only exists in the browser; render a stable placeholder on the server.
   const mounted = useMounted();
-  if (!mounted) return <span className="h-9 w-36 rounded-full bg-[#fff3c4]" />;
+  if (!mounted) return <span className="h-9 w-36 rounded-full bg-[#eef1ff]" />;
 
   if (state.status === "disconnected") {
     const injected = connectors.find((connector) => connector.uid === selected) ?? connectors[0];
@@ -25,7 +25,7 @@ export function ConnectButton() {
       <div className="flex flex-col items-end gap-1">
         {connectors.length > 1 && (
           <select aria-label="Wallet provider" value={injected?.uid} onChange={(event) => setSelected(event.target.value)}
-            className="max-w-48 rounded-full border border-[#f0e3b0] bg-white px-3 py-1 text-xs">
+            className="max-w-48 rounded-full border border-[#e3e7f5] bg-white px-3 py-1 text-xs">
             {connectors.map((connector) => <option key={connector.uid} value={connector.uid}>{connector.name}</option>)}
           </select>
         )}
@@ -33,7 +33,7 @@ export function ConnectButton() {
           type="button"
           disabled={!injected || connect.isPending}
           onClick={() => injected && connect.mutate({ connector: injected, chainId: chain.id })}
-          className="rounded-full bg-[#17171a] px-4 py-2 text-sm font-semibold text-[#F0B90B] transition-colors hover:bg-[#2c2c30] disabled:opacity-50"
+          className="rounded-full bg-[#0000FF] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0000cc] disabled:opacity-50"
         >
           {connect.isPending ? "Check your wallet…" : "Connect wallet"}
         </button>
@@ -64,7 +64,7 @@ export function ConnectButton() {
       type="button"
       onClick={() => disconnect.mutate()}
       title="Disconnect"
-      className="rounded-full bg-white px-4 py-2 font-mono text-sm font-medium text-[#17171a] ring-1 ring-[#f0e3b0] transition-colors hover:bg-[#fff8dc]"
+      className="rounded-full bg-white px-4 py-2 font-mono text-sm font-medium text-[#17171a] ring-1 ring-[#e3e7f5] transition-colors hover:bg-[#f3f5ff]"
     >
       {short(state.address)}
     </button>

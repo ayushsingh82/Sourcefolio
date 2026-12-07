@@ -14,7 +14,7 @@ export function AgentIdGate({ children, action = "publish or copy baskets" }: { 
 
   if (mounted && state.status === "holder") return <>{children}</>;
 
-  const box = "rounded-2xl bg-[#fff8dc] p-4 text-sm text-[#3d3a2c] ring-1 ring-[#f0e3b0]";
+  const box = "rounded-2xl bg-[#f3f5ff] p-4 text-sm text-[#3d3d45] ring-1 ring-[#e3e7f5]";
   if (!mounted || state.status === "checking") {
     return <div className={`${box} animate-pulse`}>Checking your Agent ID…</div>;
   }
@@ -36,7 +36,7 @@ export function AgentIdGate({ children, action = "publish or copy baskets" }: { 
     return (
       <div className={`${box} flex items-center justify-between gap-3`}>
         <p>We couldn&apos;t check your Agent ID.</p>
-        <button type="button" onClick={state.retry} className="rounded-full bg-[#17171a] px-3 py-1.5 text-xs font-semibold text-[#F0B90B]">
+        <button type="button" onClick={state.retry} className="rounded-full bg-[#0000FF] px-3 py-1.5 text-xs font-semibold text-white">
           Try again
         </button>
       </div>
@@ -46,7 +46,7 @@ export function AgentIdGate({ children, action = "publish or copy baskets" }: { 
   return (
     <div className={`${box} flex flex-col gap-2`}>
       <p className="font-semibold">You need an Agent ID to {action}.</p>
-      <p className="text-[#6b6a63]">
+      <p className="text-[#6b6b73]">
         Claim one in the Binance App: <b>Wallet &gt; homepage banner &gt; Agent ID</b>. Then come back
         with the same wallet. You can still browse and let your agent draft baskets without one.
       </p>

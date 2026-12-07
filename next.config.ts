@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The dashboard moved from /desk. Query strings such as ?from= are carried over.
+  redirects: async () => [{ source: "/desk", destination: "/app", permanent: false }],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

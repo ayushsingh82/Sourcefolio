@@ -12,7 +12,7 @@ export function AgentIdBadge() {
   const base = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold";
   switch (state.status) {
     case "checking":
-      return <span className={`${base} bg-[#fff3c4] text-[#7a5a00]`}>Checking Agent ID…</span>;
+      return <span className={`${base} bg-[#eef1ff] text-[#0000FF]`}>Checking Agent ID…</span>;
     case "error":
       return (
         <button type="button" onClick={state.retry} className={`${base} bg-rose-50 text-rose-700`}>
@@ -20,7 +20,7 @@ export function AgentIdBadge() {
         </button>
       );
     case "none":
-      return <span className={`${base} bg-[#f3f1e8] text-[#6b6a63]`}>No Agent ID</span>;
+      return <span className={`${base} bg-[#f2f2f0] text-[#6b6b73]`}>No Agent ID</span>;
     case "holder":
       return (
         <span className={`${base} bg-emerald-50 text-emerald-700`}>
