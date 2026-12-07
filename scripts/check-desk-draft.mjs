@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { readFileSync } from "node:fs";
+import { BSC_CATALOG } from "../src/lib/constant.ts";
 import { performance } from "node:perf_hooks";
 
 const { values, positionals } = parseArgs({ options: { live: { type: "boolean" } }, allowPositionals: true });
@@ -16,8 +16,7 @@ if ((origin.protocol !== "https:" && !(loopback && origin.protocol === "http:"))
 
 const live = values.live === true;
 const source = live ? "agent" : "sample";
-const catalog = JSON.parse(readFileSync(new URL("../src/lib/bscCatalog.json", import.meta.url), "utf8"));
-const allowed = new Set(catalog.stocks.map(({ ticker }) => ticker));
+const allowed = new Set(BSC_CATALOG.stocks.map(({ ticker }) => ticker));
 
 async function json(path, options) {
   const response = await fetch(new URL(path, origin), {

@@ -1,8 +1,9 @@
 import { parseArgs } from "node:util";
 import { encodeAbiParameters, encodeDeployData, getContractAddress, isAddressEqual, isHash } from "viem";
 import { bsc } from "viem/chains";
+import { BSC_MAINNET_BASKETS_ADDRESS } from "../../src/lib/constant.ts";
 import { officialRegistry, tokens } from "./catalog.mjs";
-import { basketArtifact, client, requireBsc, verifyRegistry } from "./registry.mjs";
+import { basketArtifact, client, releaseBytecode, requireBsc, verifyRegistry } from "./registry.mjs";
 
 const { values } = parseArgs({ options: { receipt: { type: "string" } } });
 const hash = values.receipt;
@@ -36,10 +37,13 @@ if (hash === undefined) {
     client.getTransaction({ hash }),
     client.getTransactionReceipt({ hash }),
   ]);
+  const expectedData = receipt.contractAddress
+    ? encodeDeployData({ abi, bytecode: releaseBytecode(bytecode.object, receipt.contractAddress), args })
+    : data;
 
   if (receipt.status !== "success" || !receipt.contractAddress || receipt.to !== null || transaction.to !== null
     || !isAddressEqual(receipt.from, transaction.from) || transaction.blockHash !== receipt.blockHash
-    || transaction.blockNumber !== receipt.blockNumber || transaction.value !== 0n || transaction.input.toLowerCase() !== data.toLowerCase()) {
+    || transaction.blockNumber !== receipt.blockNumber || transaction.value !== 0n || transaction.input.toLowerCase() !== expectedData.toLowerCase()) {
     throw new Error("The receipt must be a successful direct creation with the exact planned bytecode, arguments, and zero native value.");
   }
 
@@ -62,6 +66,8 @@ if (hash === undefined) {
     networkFeeWei: (receipt.gasUsed * receipt.effectiveGasPrice).toString(),
     registry: plan.registry,
     catalog: plan.catalog,
-    verification: plan.verification,
+    verification: isAddressEqual(address, BSC_MAINNET_BASKETS_ADDRESS)
+      ? { ...plan.verification, contract: "contracts/src/AgentBaskets.sol:AgentBaskets" }
+      : plan.verification,
   }, null, 2));
 }

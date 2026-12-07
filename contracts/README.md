@@ -19,8 +19,8 @@ node contracts/script/export-abi.mjs --check
 ## Test against BSC state
 
 ```sh
-forge test --root contracts --fork-url "https://bsc-dataseed.bnbchain.org" \
-  --fork-block-number 137255103 --match-contract BscForkTest -vv
+pnpm contracts:fork --fork-url "https://bsc-dataseed.bnbchain.org" \
+  --fork-block-number 137255103 -vv
 ```
 
 The fork test reads the official registry and four catalog tokens, deploys the project contract within the local fork, and confirms that the real registry rejects an unregistered caller. Use an RPC with historical state for the pinned block. A regular `pnpm contracts:test` run skips this fork test. [BNB Chain RPC endpoints](https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/)
@@ -39,6 +39,33 @@ node contracts/script/local-fixture.mjs --seed
 Copy the printed variables into your local app environment and run `pnpm dev`. `--seed` creates a two-position publication and a copy so you can open `/explore` immediately. Omit it to start with an empty registry. The first two unlocked Anvil wallets are mock holders. Subsequent accounts exercise the ineligible state. Use a test wallet profile with the local RPC and disposable Anvil keys. The fixture refuses non-loopback RPCs.
 
 In the Desk, publish a manually reviewed basket from the first wallet. Open its link signed out, then copy it using the other wallet. Open the copy in the Desk and reload to check the saved allocation and source IDs. The fixture records local transactions with mock eligibility and synthetic research sources.
+
+## Rehearse deployment on BSC testnet
+
+Use a funded testnet deployer and its encrypted Foundry keystore. If you need a fresh signer, create it in your local terminal with Foundry’s hidden password prompt:
+
+```sh
+mkdir -p "$HOME/.foundry/keystores"
+cast wallet new "$HOME/.foundry/keystores" agent-baskets-testnet
+```
+
+Fund the new public address with tBNB. The encrypted key file will be `$HOME/.foundry/keystores/agent-baskets-testnet`. Use a different signer for production and use a fresh key if any previous key was exposed. [Foundry Cast wallet reference](https://foundry-rs.github.io/foundry/cast/cmd/wallet/enum.WalletSubcommands.html) · [BNB Chain faucet](https://docs.bnbchain.org/docs/bsc-faucet/)
+
+This script deploys the mock Agent ID registry and the reviewed basket contract on chain 97. The four rehearsal assets are placeholder addresses for testing allocations. The mock registry has a public eligibility setter and is for rehearsal use.
+
+From the repository root, set `TESTNET_DEPLOYER` to the public signer address and `TESTNET_KEYSTORE` to the local encrypted keystore path. Keep the keystore password in Foundry's local prompt.
+
+```sh
+export BSC_TESTNET_RPC_URL='https://data-seed-prebsc-1-s1.bnbchain.org:8545'
+TESTNET_ASSETS=$(node --input-type=module -e 'import { BSC_TESTNET_REHEARSAL_ASSETS } from "./src/lib/constant.ts"; console.log("[" + BSC_TESTNET_REHEARSAL_ASSETS.join(",") + "]")')
+cast chain-id --rpc-url "$BSC_TESTNET_RPC_URL"
+cast balance "$TESTNET_DEPLOYER" --ether --rpc-url "$BSC_TESTNET_RPC_URL"
+forge script --root contracts contracts/script/DeployTestnet.s.sol:DeployTestnet \
+  --rpc-url "$BSC_TESTNET_RPC_URL" --sender "$TESTNET_DEPLOYER" \
+  --sig 'run(address[4])' "$TESTNET_ASSETS"
+```
+
+Check that the chain is 97 and the simulated transactions fit the tBNB balance. To send them, repeat the last command with `--broadcast --keystore "$TESTNET_KEYSTORE"`. Save both deployed addresses and the corresponding receipts from `contracts/broadcast/DeployTestnet.s.sol/97/run-latest.json`. Set mock eligibility for two test accounts via `setHolder(address,bool)`, then publish, read, and copy a basket with those accounts. Use the verified mainnet registry and catalog for the separate production deployment. [BSC testnet settings](https://docs.bnbchain.org/bnb-smart-chain/developers/wallet-configuration/)
 
 ## Mainnet preflight and activity evidence
 

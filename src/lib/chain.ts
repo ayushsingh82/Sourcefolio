@@ -1,6 +1,6 @@
 import { getAddress, isAddress, parseAbi, type Address } from "viem";
 import { bsc } from "viem/chains";
-import catalog from "@/lib/bscCatalog.json";
+import { BSC_CATALOG, BSC_EXPLORER_ORIGIN, BSC_MAINNET_BASKETS_ADDRESS } from "@/lib/constant";
 
 export { basketsAbi } from "@/lib/agentBasketsAbi";
 export const chain = bsc;
@@ -10,14 +10,15 @@ const localRpc = /^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(rpcUrl ?? "")
 const localRegistry = process.env.NEXT_PUBLIC_LOCAL_AGENT_ID_ADDRESS;
 export const AGENT_ID_ADDRESS = localRpc && localRegistry && isAddress(localRegistry)
   ? getAddress(localRegistry)
-  : getAddress(catalog.agentId);
+  : getAddress(BSC_CATALOG.agentId);
 export const agentIdAbi = parseAbi(["function balanceOf(address holder) view returns (uint256)"]);
 
 function configuredAddress(value: string | undefined): Address | undefined {
   return value && isAddress(value, { strict: false }) ? getAddress(value) : undefined;
 }
 
-export const BASKETS_ADDRESS = configuredAddress(process.env.NEXT_PUBLIC_BASKETS_ADDRESS);
+export const BASKETS_ADDRESS = configuredAddress(process.env.NEXT_PUBLIC_BASKETS_ADDRESS)
+  ?? (localRpc ? undefined : BSC_MAINNET_BASKETS_ADDRESS);
 const readableContracts = (process.env.NEXT_PUBLIC_READABLE_BASKETS_ADDRESSES ?? "")
   .split(",").flatMap((entry) => configuredAddress(entry.trim()) ?? []);
 export function configuredBasket(value: string): Address | undefined {
@@ -32,4 +33,4 @@ export function parseBasketId(value: string): bigint | null {
 }
 
 export const basketPath = (address: string, id: bigint | string) => `/basket/${address.toLowerCase()}/${id}`;
-export const explorerTx = (hash: string) => localRpc ? null : `https://bscscan.com/tx/${hash}`;
+export const explorerTx = (hash: string) => localRpc ? null : `${BSC_EXPLORER_ORIGIN}/tx/${hash}`;

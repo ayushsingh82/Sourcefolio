@@ -22,9 +22,9 @@ For a compressed release, protect the public basket link, exact sources and weig
 - A fresh pnpm install, lint and production build passed. The generated ABI matched the Foundry artifact. Six offline Solidity tests cover eligibility, bounds, attribution and duplicate copies. The BSC fork test passed at block 137,255,103 and confirmed the official registry gate and four bStocks contracts. The local rehearsal records gas for deployment, typical and maximum-size publication, and copying. [Contract checks and measured gas](../contracts/README.md#test-against-bsc-state)
 - On isolated Anvil, Chrome published a sourced allocation with exact fractional weights, opened it signed out, copied it with a second eligible wallet, reopened it after clearing storage and published an attributed adaptation. It checked replacement consent and an ineligible wallet. The browser retained its draft and the confirmed transaction after reload.
 - A read-only BSC preflight returned the official Agent ID registry response and matching symbol and decimals for each configured bStock. The app returned four live GeckoTerminal quotes and showed missing quotes under a simulated outage. X and Claude route checks passed with simulated providers, including invalid-source rejection and a model-output retry.
-- The activity scanner produced the same two-holder result across three local writes on rerun. A real deployment, live hosted X and Claude, an independent mobile holder, and the organizer’s participation count are still release checks.
+- The activity scanner produced the same two-holder result across three local writes on rerun.
 
-GitHub reports that the repository is private and has no recorded deployment. Verify the published contract source on BscScan and check the contract link signed out. Use an approved public repository if the submission form asks for a separate source link. The connected Vercel account had no project under either the repository name or the product name. [Official participation rules](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+The mainnet contract is deployed and Shikhar confirmed BscScan verification. Ayush owns the hosted release, provider setup and mainnet rehearsal. Use an approved public repository if the submission form asks for a separate source link. [BscScan](https://bscscan.com/address/0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41#cards) · [Sourcify](https://repo.sourcify.dev/56/0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41)
 
 The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action) checks bytecode, exact calldata and a successful receipt. Use the [time-bounded activity scan](../contracts/README.md#mainnet-preflight-and-activity-evidence) on the submitted deployment and keep the timestamped output. The local release test exercises a forwarded call, a write exactly at the cutoff, and a mismatched receipt. Chrome verified keyboard focus and Escape, wallet rejection, a single broadcast across two tabs and readback with app writes paused. Refreshing while a transaction was pending kept the hash visible and the send button unavailable.
 
@@ -49,7 +49,8 @@ The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action)
 
 ## Submission evidence
 
-- [ ] Public product URL and verified contract source on BscScan accessible without an account. Record chain ID, deploy block, deployed source commit and constructor configuration.
+- [x] Mainnet creation receipt, chain ID, deployment block, constructor configuration and verified contract source. [Deployment handoff](submission-runbook.md#2-shikhar-deploys-once-and-verifies-the-source)
+- [ ] Public product URL accessible without an account.
 - [ ] Owner-permission statement agrees with the deployed source. Product wording and risk notice agree with actual capabilities. Agent ID is described as publishing and copy eligibility and attribution.
 - [ ] Preferred wallet route documented and outside-holder rehearsal recorded. If Developer Mode is the working route, record organizer guidance and the out-of-band steps in the tester instructions. Keep wallet approval and sessions with the holder.
 - [ ] Public basket link, publish hash and copy hash. Run `node scripts/check-public-release.mjs "$PUBLIC_BASKET_URL"` and keep its output. Demo opens the public page signed out, shows the sources, then takes a second holder through copy and reopen.
@@ -71,11 +72,11 @@ The official announcement asks for the project name, website, contract addresses
 | Activity | Verified unique holder count, exact block range and date of the scan. |
 | Submission | Named owner, final submitted links, and receipt or confirmation from the organizer. |
 
-### Shikhar’s release handoff
+### Release handoff
 
-- **Deployment.** Verify the signed creation receipt with the [deployment commands](../contracts/README.md#mainnet-preflight-and-activity-evidence). Give Ayush the confirmed address, deployment block and hash, source commit, and public BscScan link. The receipt check validates the exact creation input and on-chain runtime. Publish the source through BscScan before recording verification as complete.
-- **X credential.** In an ignored local environment file that contains the project token, run `node --env-file=.env.local scripts/check-x.mjs` from the repo root. A successful run prints only recent-search status and the result count. Share the credential with Ayush privately, and record whether the hosted Desk returned real posts. [X recent search](https://docs.x.com/x-api/posts/search/introduction)
-- **Holder rehearsal.** Use the [holder preflight](../contracts/README.md#mainnet-preflight-and-activity-evidence) once the public wallet address is available. Record the published basket URL, both public transaction hashes, the wallet surface and what the second holder did after reopening the copy.
+- **Shikhar completed the contract handoff.** The runbook records the confirmed address, deployment block, receipt and exact compiler input. [Deployment handoff](submission-runbook.md#2-shikhar-deploys-once-and-verifies-the-source)
+- **Ayush owns X setup.** Verify Recent Search with `node --env-file=.env.local scripts/check-x.mjs`, set the token as a server-only Vercel variable, and record whether the hosted Desk returns real posts. [X Recent Search](https://docs.x.com/x-api/posts/search/introduction)
+- **Ayush leads the holder rehearsal.** Run the holder preflight on each eligible wallet and record the public basket URL, both transaction hashes and the second holder's copy-and-reopen result. [Mainnet rehearsal](submission-runbook.md#4-ayush-leads-the-mainnet-rehearsal)
 - **Outreach and submission.** Keep a shared list of invited holders and completed actions. Record only the public address and transaction hash where needed to reconcile the tally. Agree who will submit and save the confirmation.
 
 ### Preview rehearsal

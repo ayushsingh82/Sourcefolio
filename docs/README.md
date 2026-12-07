@@ -12,5 +12,6 @@ Sourcefolio is a research desk for turning market discussion into an editable bS
 | [Development roadmap](phases.md) | Release sequence, completion percentages, ownership and conditions to move each phase forward |
 | [Implementation plan](implementation-plan.md) | Work packages, code areas, handoffs and acceptance for each release |
 | [Launch checklist](launch-checklist.md) | Hackathon dates, mainnet acceptance, pilot counting and submission evidence |
+| [Submission runbook](submission-runbook.md) | Claim and verify an Agent ID, deploy, prove a real wallet action, and submit |
 
 The current working proposal is dated **December 3, 2026**. The [official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf) govern eligibility. [Local rules text](info.md), [announcement summary](../01-announcement.md) and the [original concept](../03-project-plan.md) are background. The earlier [feature decisions](../06-decisions-and-features.md), [technical blueprint](../07-nextjs-architecture.md), [task split](../08-task-split.md) and [bStocks research](../02-bstocks-research.md) explain how the project got here.

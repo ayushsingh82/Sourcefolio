@@ -3,4 +3,3 @@ src = "src"
 test = "test"
 script = "script"
 solc = "0.8.24"
-fs_permissions = [{ access = "read", path = "../src/lib/bscCatalog.json" }]

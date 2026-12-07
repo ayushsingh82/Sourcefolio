@@ -1,10 +1,9 @@
-import { readFileSync } from "node:fs";
+import { BSC_CATALOG } from "../src/lib/constant.ts";
 
 const token = process.env.X_BEARER_TOKEN?.trim();
 if (!token) throw new Error("Set X_BEARER_TOKEN in your local environment before running the check.");
 
-const catalog = JSON.parse(readFileSync(new URL("../src/lib/bscCatalog.json", import.meta.url), "utf8"));
-const query = "(" + catalog.stocks.map(({ ticker }) => "$" + ticker).join(" OR ") + ") -is:retweet lang:en";
+const query = "(" + BSC_CATALOG.stocks.map(({ ticker }) => "$" + ticker).join(" OR ") + ") -is:retweet lang:en";
 const endpoint = new URL("https://api.x.com/2/tweets/search/recent");
 endpoint.searchParams.set("query", query);
 endpoint.searchParams.set("max_results", "10");

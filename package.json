@@ -2,12 +2,14 @@
   "name": "sourcefolio",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "contracts:abi": "forge build --root contracts && node contracts/script/export-abi.mjs",
+    "contracts:fork": "node contracts/script/test-fork.mjs",
     "contracts:test": "forge test --root contracts --offline",
     "release:test": "forge build --root contracts && node --test contracts/test/release-tools.test.mjs"
   },
