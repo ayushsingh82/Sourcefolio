@@ -11,7 +11,7 @@ import { WalletAction } from "@/components/WalletAction";
 export function PublishButton({ draft }: { draft: BasketDraft }) {
   const { address: account } = useConnection();
   const target = BASKETS_ADDRESS;
-  if (!target || !account) return <p className="rounded-2xl bg-[#fff8dc] p-4 text-sm">Publishing opens when the basket contract and wallet are connected.</p>;
+  if (!target || !account) return <p className="rounded-2xl bg-[#f3f5ff] p-4 text-sm">Publishing opens when the basket contract and wallet are connected.</p>;
   const built = buildPublish(draft);
 
   return (
@@ -36,7 +36,7 @@ export function PublishButton({ draft }: { draft: BasketDraft }) {
         {draft.note.trim() && <p className="mt-1 break-words text-sm">{draft.note.trim()}</p>}
         {draft.parent && <p className="mt-1 text-xs">Based on basket #{draft.parent.id}</p>}
       </div>
-      <ul className="space-y-2 rounded-2xl bg-[#fff8dc] p-3 text-sm">
+      <ul className="space-y-2 rounded-2xl bg-[#f3f5ff] p-3 text-sm">
         {draft.items.map((item) => {
           const evidence = draft.evidence[item.ticker];
           const link = sourceLink(evidence?.sourcePostId.trim() ?? "");

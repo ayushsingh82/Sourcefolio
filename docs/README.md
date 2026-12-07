@@ -1,6 +1,6 @@
-# Agent Baskets project docs
+# Sourcefolio project docs
 
-Agent Baskets is a research desk for turning market discussion into an editable bStocks allocation that holders can publish, share and copy. The proposed first release gives each basket a public, inspectable record with its sources and author. The product can then grow into a place to follow allocation changes and, once execution is proven, act on them.
+Sourcefolio is a research desk for turning market discussion into an editable bStocks allocation that holders can publish, share and copy. The proposed first release gives each basket a public, inspectable record with its sources and author. The product can then grow into a place to follow allocation changes and, once execution is proven, act on them.
 
 | Start here | What it answers |
 |---|---|

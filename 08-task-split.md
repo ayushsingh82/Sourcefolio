@@ -25,7 +25,7 @@ Shikhar starts first. Your publish, copy and gate screens depend on his contract
 | Basket building | Nothing | `BasketRail` (weights, sliders, always 100%), `basket.ts` |
 | Agent | Nothing | `/api/draft-basket` (prompt, schema, allow-list and weight validation, citations), `DraftButton`, `DraftPanel` |
 | Basket actions | Nothing. The contract handles them. | `PublishButton`, `CopyButton`, `ConfirmModal`, `TxStatus` |
-| Pages | Nothing | `/` landing, `/desk`, `/explore`, `/basket/[id]`, `/me`, `/about` |
+| Pages | Nothing | `/` landing, `/app`, `/explore`, `/basket/[id]`, `/me`, `/about` |
 | Shared UI | Nothing | `Providers`, `Nav`, `BasketCard`, `ShareButtons`, `/api/og`, `EmptyState`, `ErrorState`, `Skeleton` |
 | Compliance | README owner-permissions text and the Agent ID usage text for the submission | `RiskNotice` on every trading view, wording check, no `name.ai` lookup of other people |
 | Shared | Outreach for 30 real Agent ID holders, the X post with `#BinanceWalletHackathon #AgenticWallet`, and the final submission | Outreach for 30 real Agent ID holders, the demo video, and the final submission |
@@ -53,7 +53,7 @@ Done and on `main`. "You" in the tables above is Ayush.
 | Feed | `/api/desk` (X only, accounts you follow or cashtag search), `SourcePicker`, `Feed` with loading/error/empty states. Labelled sample posts until `X_BEARER_TOKEN` is set | `src/lib/social.ts`, `src/app/api/desk/route.ts`, `SourcePicker`, `Feed` |
 | Basket building | Weights in 0.01% steps, always exactly 100%, max 4 stocks, `toBps()` for the contract | `src/lib/basket.ts`, `BasketRail` |
 | Agent | `/api/draft-basket` (`claude-sonnet-5-5`, structured output, allow-list + cited-post + weight checks, one retry, per-IP limit). Rule-based "sample draft" until `ANTHROPIC_API_KEY` is set | `src/lib/draft.ts`, `src/app/api/draft-basket/route.ts`, `DraftButton`, `DraftPanel` |
-| Desk | `/desk` puts it together: feed, basket rail, agent draft, gated publish button | `src/components/Desk.tsx` |
+| Desk | `/app` puts it together: feed, basket rail, agent draft, gated publish button | `src/components/Desk.tsx` |
 | Shared UI | One `AppNav` on every app page (active link, Agent ID badge, wallet), shared `EmptyState` / `ErrorState` / `Skeleton`, `BasketCard` with truncated author addresses | `AppNav`, `States`, `BasketCard` |
 | My baskets | `/me`: connected wallet, own Agent ID status, baskets you published and copied (scans the latest 300 publications) | `src/app/me/page.tsx`, `MyBaskets`, `src/app/api/baskets/[contract]/holder/[holder]/route.ts`, `holderBaskets()` in `src/lib/published.ts` |
 | Share images | Site-wide and per-basket Open Graph images (title, positions, author, copy count), large X card on basket links | `src/lib/ogCard.tsx`, `src/app/opengraph-image.tsx`, `src/app/basket/[contract]/[id]/opengraph-image.tsx` |
@@ -114,13 +114,13 @@ Shikhar also built these app pieces on the branch: `/explore`, `/about`, `/baske
 
 ## UI inventory (yours)
 
-**Pages:** `/` landing, `/desk` main app, `/explore` published baskets, `/basket/[id]` single basket, `/me` your Agent ID and baskets, `/about` Agent ID usage and owner-permissions statement.
+**Pages:** `/` landing, `/app` main app, `/explore` published baskets, `/basket/[id]` single basket, `/me` your Agent ID and baskets, `/about` Agent ID usage and owner-permissions statement.
 
 **Components:** `Providers`, `Nav`, `ConnectButton`, `AgentIdBadge`, `AgentIdGate`, `Feed`, `SourcePicker`, `TickerChip`, `BasketRail`, `DraftButton`, `DraftPanel`, `ConfirmModal`, `PublishButton`, `CopyButton`, `BasketCard`, `BasketBuy`, `TxStatus`, `ShareButtons`, `RiskNotice`, `EligibilityCheck`, `EmptyState`, `ErrorState`, `Skeleton`.
 
 **States:** wallet not connected, wrong network, connected without Agent ID, connected with Agent ID, agent drafting, draft or API error, tx rejected, stale or missing price, buy not possible (handoff).
 
-**Demo minimum:** `/desk`, `/basket/[id]`, `AgentIdGate`, `DraftPanel`, `ConfirmModal`, `PublishButton`, `CopyButton`, `RiskNotice`. Build `/explore`, `/me` and polish after.
+**Demo minimum:** `/app`, `/basket/[id]`, `AgentIdGate`, `DraftPanel`, `ConfirmModal`, `PublishButton`, `CopyButton`, `RiskNotice`. Build `/explore`, `/me` and polish after.
 
 ## Rules for both
 

@@ -1,4 +1,4 @@
-# Agent Baskets feature plan
+# Sourcefolio feature plan
 
 [Roadmap and percentages](phases.md) · [Screen flows](product.md) · [Implementation plan](implementation-plan.md)
 
@@ -22,7 +22,7 @@ Four bStocks, one Desk, one canonical basket page and two on-chain actions. The 
 
 | ID | Feature | Acceptance check | Status |
 |---|---|---|---|
-| **1.1** | Open the Desk | The landing page gets a new visitor into `/desk`, where the feed and allocation editor are visible. The public mainnet example link is checked in 2.2. | Verified |
+| **1.1** | Open the Desk | The landing page gets a new visitor into `/app`, where the feed and allocation editor are visible. The public mainnet example link is checked in 2.2. | Verified |
 | **1.2** | Labelled sample feed and draft | A local or preview user can read sample posts, generate a clearly labelled rule-based draft, and apply it. Production must keep synthetic sources out of the live publish path under 1.6. | Verified |
 | **1.3** | Manual allocation editor | Add a ticker, change a weight, remove a position, split evenly and clear. Nonempty allocations total 100%, and conversion to basis points totals 10,000. [Basket controls](../src/components/BasketRail.tsx) · [Allocation logic](../src/lib/basket.ts) | Verified |
 | **1.4** | Live X source feed | Read recent posts from manually selected handles or a starter cashtag query. Show working source links and states for empty results, stale data and a provider outage. The route exists and still needs a live preview check. | Partial |

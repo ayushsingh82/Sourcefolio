@@ -19,7 +19,7 @@ Primary user for the pilot is a holder who already follows public equity or toke
 | Route | Job and main action | Required states |
 |---|---|---|
 | `/` | Explain the product, link to **Open Desk** and an actual **View a published basket** | If a mainnet example is unavailable, show a clearly labelled example and its status. Include the project contract link once verified. |
-| `/desk` | Switch between selected X accounts and cashtag search, draft or build manually, edit, review, publish | Empty sources, empty results, selected sources restored on reload, provider failure, working manual edit, invalid allocation, sample mode, network and wallet eligibility, review and receipt |
+| `/app` | Switch between selected X accounts and cashtag search, draft or build manually, edit, review, publish | Empty sources, empty results, selected sources restored on reload, provider failure, working manual edit, invalid allocation, sample mode, network and wallet eligibility, review and receipt |
 | `/basket/[contract]/[id]` | Read a canonical publication, open evidence, share, or **Copy to Desk** | Public signed-out read, missing/deleted X post, unknown ID, chain read failure, insufficient gas, successful copy, already copied, open existing copy |
 | `/explore` or a small recent list on `/`, after the direct-link flow works | Show recent published allocations with date and links | Limit to recent IDs. Show explicit empty and read failure states. Add pagination when there are more published records than the first page. |
 

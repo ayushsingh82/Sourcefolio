@@ -48,26 +48,26 @@ export function ConfirmModal({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-[28px] bg-white p-0 shadow-[0_24px_80px_rgba(60,40,0,0.3)] backdrop:bg-black/40"
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-[28px] bg-white p-0 shadow-[0_24px_80px_rgba(0,0,80,0.3)] backdrop:bg-black/40"
     >
       <div className="flex flex-col gap-4 p-6">
         <h2 ref={heading} id={titleId} tabIndex={-1} className="text-lg font-semibold tracking-tight outline-none">
           {title}
         </h2>
         {children}
-        <label className="flex items-start gap-2 text-sm text-[#3d3a2c]">
+        <label className="flex items-start gap-2 text-sm text-[#3d3d45]">
           <input type="checkbox" checked={checked} onChange={(event) => setChecked(event.target.checked)}
-            className="mt-0.5 accent-[#F0B90B]" />
+            className="mt-0.5 accent-[#0000FF]" />
           I reviewed this action and the network fee. I’ll confirm in my wallet.
         </label>
         {blockedReason && <p role="status" className="rounded-2xl bg-amber-50 px-3 py-2 text-xs text-amber-800">{blockedReason}</p>}
         <div className="flex gap-2">
           <button type="button" disabled={!checked || busy || Boolean(blockedReason)} onClick={onConfirm}
-            className="flex-1 rounded-full bg-[#17171a] px-4 py-3 text-sm font-semibold text-[#F0B90B] hover:bg-[#2c2c30] disabled:opacity-40">
+            className="flex-1 rounded-full bg-[#0000FF] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0000cc] disabled:opacity-40">
             {busy ? "Check your wallet…" : confirmLabel}
           </button>
           <button type="button" disabled={busy} onClick={onClose}
-            className="rounded-full px-4 py-3 text-sm font-medium text-[#6b6a63] hover:bg-black/5 disabled:opacity-40">
+            className="rounded-full px-4 py-3 text-sm font-medium text-[#6b6b73] hover:bg-black/5 disabled:opacity-40">
             Cancel
           </button>
         </div>

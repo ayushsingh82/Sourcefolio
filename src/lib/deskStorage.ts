@@ -3,7 +3,7 @@ import { MAX_ITEMS, validateBasket } from "@/lib/basket";
 import { KNOWN_TICKERS } from "@/lib/bstocks";
 import { emptyDraft, type BasketDraft } from "@/lib/publish";
 
-const DRAFT_KEY = "agent-baskets:draft:v1";
+const DRAFT_KEY = "sourcefolio:draft:v1";
 const schema = z.object({
   items: z.array(z.object({ ticker: z.string(), pct: z.number() })).max(MAX_ITEMS),
   title: z.string().max(256),

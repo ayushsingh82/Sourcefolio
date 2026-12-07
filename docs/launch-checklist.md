@@ -58,9 +58,9 @@ The [holder proof command](../contracts/README.md#rehearse-a-real-holder-action)
 
 ### Submission copy and release evidence
 
-Agent Baskets lets researchers publish sourced bStocks allocations and record attributed copies. BNB Chain records the allocation and its sources. The contract checks the connected caller’s Agent ID for each publish and copy, and each holder approves their own transaction. Published records are publicly readable. The contract uses a fixed Agent ID registry address and has no administrative or custody functions.
+Sourcefolio lets researchers publish sourced bStocks allocations and record attributed copies. BNB Chain records the allocation and its sources. The contract checks the connected caller’s Agent ID for each publish and copy, and each holder approves their own transaction. Published records are publicly readable. The contract uses a fixed Agent ID registry address and has no administrative or custody functions.
 
-The official announcement asks for the project name, website, contract addresses, and an Agent ID usage description. Use **Agent Baskets** as the project name and the paragraph above as the usage description. Fill in the remaining evidence from the live release. [Official participation instructions](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf) · [Project submission form](https://app.binance.com/uni-qr/user-survey/fb26d2bd25e04329b1ba77c7b3811d23)
+The official announcement asks for the project name, website, contract addresses, and an Agent ID usage description. Use **Sourcefolio** as the project name and the paragraph above as the usage description. Fill in the remaining evidence from the live release. [Official participation instructions](https://www.binance.com/en-KZ/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf) · [Project submission form](https://app.binance.com/uni-qr/user-survey/fb26d2bd25e04329b1ba77c7b3811d23)
 
 | Evidence | What to enter |
 |---|---|
@@ -93,14 +93,14 @@ The first command exercises the labelled sample feed and rule-based draft. The s
 
 **Before the public release**
 
-> We’re building Agent Baskets for the Agent ID Hackathon. It turns selected X posts into a sourced bStocks allocation that researchers can review and share. If you already hold an Agent ID and can spare five minutes to test the flow when it opens, reply here. I’d like to learn whether the sources are useful enough to share. #BinanceWalletHackathon #AgenticWallet
+> We’re building Sourcefolio for the Agent ID Hackathon. It turns selected X posts into a sourced bStocks allocation that researchers can review and share. If you already hold an Agent ID and can spare five minutes to test the flow when it opens, reply here. I’d like to learn whether the sources are useful enough to share. #BinanceWalletHackathon #AgenticWallet
 
 **Invite for the live rehearsal**
 
-> We’re testing Agent Baskets, a research desk for turning market posts into a sourced bStocks allocation. If you already have an Agent ID, could you try opening [basket link] and copying the allocation into your Desk? The copy is recorded on BNB Smart Chain and requires your wallet confirmation and a network fee. I’d like to know whether the sources were useful and where the flow felt unclear.
+> We’re testing Sourcefolio, a research desk for turning market posts into a sourced bStocks allocation. If you already have an Agent ID, could you try opening [basket link] and copying the allocation into your Desk? The copy is recorded on BNB Smart Chain and requires your wallet confirmation and a network fee. I’d like to know whether the sources were useful and where the flow felt unclear.
 
 **Public X post once a real basket is readable**
 
-> We built Agent Baskets for researchers who want to share an allocation with its reasoning attached. Open [public basket link] to see the weights and original sources. If you hold an Agent ID, try copying it into your Desk and tell us what made the basket easy or hard to reuse. #BinanceWalletHackathon #AgenticWallet
+> We built Sourcefolio for researchers who want to share an allocation with its reasoning attached. Open [public basket link] to see the weights and original sources. If you hold an Agent ID, try copying it into your Desk and tell us what made the basket easy or hard to reuse. #BinanceWalletHackathon #AgenticWallet
 
 The promotion campaign accepts published X post links through the [official campaign form](https://app.binance.com/uni-qr/user-survey/ff6832f8d2984af289068c9450a3c98c).

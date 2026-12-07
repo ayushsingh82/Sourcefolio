@@ -1,4 +1,4 @@
-# Agent Baskets implementation plan
+# Sourcefolio implementation plan
 
 [Development roadmap](phases.md) · [Feature plan](features.md) · [Product spec](product.md) · [Technical design](architecture.md) · [Launch checklist](launch-checklist.md)
 

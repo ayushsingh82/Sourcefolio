@@ -38,7 +38,7 @@ export function SourcePicker({
       type="button"
       onClick={() => onMode(m)}
       aria-pressed={mode === m}
-      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${mode === m ? "bg-[#17171a] text-[#F0B90B]" : "text-[#6b6a63] hover:bg-black/5"}`}
+      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${mode === m ? "bg-[#0000FF] text-white" : "text-[#6b6b73] hover:bg-black/5"}`}
     >
       {label}
     </button>
@@ -46,7 +46,7 @@ export function SourcePicker({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex w-fit gap-1 rounded-full bg-[#f6f3e6] p-1">
+      <div className="flex w-fit gap-1 rounded-full bg-[#eef1ff] p-1">
         {tab("following", "Accounts I follow")}
         {tab("cashtags", "All stock cashtags")}
       </div>
@@ -65,9 +65,9 @@ export function SourcePicker({
               onChange={(e) => setDraft(e.target.value)}
               placeholder="@handle on X"
               aria-label="X handle to follow"
-              className="min-w-0 flex-1 rounded-full bg-[#fffdf5] px-4 py-2 text-sm ring-1 ring-[#f0e3b0] outline-none focus:ring-[#F0B90B]"
+              className="min-w-0 flex-1 rounded-full bg-[#fdfdfc] px-4 py-2 text-sm ring-1 ring-[#e3e7f5] outline-none focus:ring-[#0000FF]"
             />
-            <button type="submit" className="rounded-full bg-[#F0B90B] px-4 py-2 text-sm font-semibold text-[#17171a] hover:bg-[#e0ab00]">
+            <button type="submit" className="rounded-full bg-[#0000FF] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0000cc]">
               Add
             </button>
           </form>
@@ -75,13 +75,13 @@ export function SourcePicker({
           {handles.length ? (
             <div className="flex flex-wrap gap-1.5">
               {handles.map((h) => (
-                <span key={h} className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs ring-1 ring-[#f0e3b0]">
+                <span key={h} className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs ring-1 ring-[#e3e7f5]">
                   @{h}
                   <button
                     type="button"
                     aria-label={`Remove @${h}`}
                     onClick={() => onHandles(handles.filter((x) => x !== h))}
-                    className="text-[#8e8a76] hover:text-rose-600"
+                    className="text-[#8e8d88] hover:text-rose-600"
                   >
                     ×
                   </button>
@@ -91,7 +91,7 @@ export function SourcePicker({
           ) : null}
         </>
       ) : (
-        <p className="text-xs text-[#6b6a63]">Recent posts on X that mention any bStock we support.</p>
+        <p className="text-xs text-[#6b6b73]">Recent posts on X that mention any bStock we support.</p>
       )}
     </div>
   );

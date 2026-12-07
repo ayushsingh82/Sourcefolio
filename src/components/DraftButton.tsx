@@ -34,12 +34,12 @@ export function DraftButton({ posts, mode, handles, sample, onDraft }: {
         type="button"
         disabled={usable.length === 0 || draft.isPending}
         onClick={() => draft.mutate()}
-        className="w-full rounded-full bg-[#17171a] px-5 py-3 text-sm font-semibold text-[#F0B90B] transition-colors hover:bg-[#2c2c30] disabled:opacity-50"
+        className="w-full rounded-full bg-[#0000FF] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0000cc] disabled:opacity-50"
       >
         {draft.isPending ? "Drafting…" : sample ? "Try a sample draft" : "Draft with my agent"}
       </button>
-      {usable.length === 0 ? <p className="text-center text-xs text-[#8e8a76]">Select at least one post with a stock mention.</p> : null}
-      {usable.length > 0 ? <p className="text-center text-xs text-[#6b6a63]">{usable.length} selected {usable.length === 1 ? "post" : "posts"}</p> : null}
+      {usable.length === 0 ? <p className="text-center text-xs text-[#8e8d88]">Select at least one post with a stock mention.</p> : null}
+      {usable.length > 0 ? <p className="text-center text-xs text-[#6b6b73]">{usable.length} selected {usable.length === 1 ? "post" : "posts"}</p> : null}
       {draft.isError ? <p className="text-center text-xs text-rose-600">{draft.error.message}</p> : null}
     </div>
   );

@@ -41,9 +41,9 @@ export function MyBaskets() {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-white p-5 ring-1 ring-[#f0e3b0]">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-white p-5 ring-1 ring-[#e3e7f5]">
         <div>
-          <p className="text-xs text-[#6b6a63]">Connected wallet</p>
+          <p className="text-xs text-[#6b6b73]">Connected wallet</p>
           <p className="font-mono text-sm" title={state.address}>{short(state.address)}</p>
         </div>
         <AgentIdStatus state={state} />
@@ -61,10 +61,10 @@ export function MyBaskets() {
       ) : (
         <>
           <BasketList title="Published" items={baskets.data.published}
-            empty={<>You haven&apos;t published a basket yet. <Link href="/desk" className="underline">Open the Desk</Link></>} />
+            empty={<>You haven&apos;t published a basket yet. <Link href="/app" className="underline">Open app</Link></>} />
           <BasketList title="Copied" items={baskets.data.copied} badge="Copied"
             empty={<>You haven&apos;t copied a basket yet. <Link href="/explore" className="underline">Explore baskets</Link></>} />
-          {baskets.data.partial && <p className="text-xs text-[#6b6a63]">Showing activity from the most recent publications only.</p>}
+          {baskets.data.partial && <p className="text-xs text-[#6b6b73]">Showing activity from the most recent publications only.</p>}
         </>
       )}
     </div>
@@ -77,25 +77,25 @@ function AgentIdStatus({ state }: { state: ReturnType<typeof useAgentId> }) {
     case "holder":
       return <span className={`${base} bg-emerald-50 text-emerald-700`}>Agent ID holder · can publish and copy</span>;
     case "none":
-      return <span className={`${base} bg-[#f3f1e8] text-[#6b6a63]`}>No Agent ID · you can read baskets but not publish or copy</span>;
+      return <span className={`${base} bg-[#f2f2f0] text-[#6b6b73]`}>No Agent ID · you can read baskets but not publish or copy</span>;
     case "error":
       return <button type="button" onClick={state.retry} className={`${base} bg-rose-50 text-rose-700`}>Agent ID check failed · retry</button>;
     default:
-      return <span className={`${base} bg-[#fff3c4] text-[#7a5a00]`}>Checking Agent ID…</span>;
+      return <span className={`${base} bg-[#eef1ff] text-[#0000FF]`}>Checking Agent ID…</span>;
   }
 }
 
 function BasketList({ title, items, badge, empty }: { title: string; items: BasketSummary[]; badge?: string; empty: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-lg font-semibold">{title} <span className="text-sm font-normal text-[#6b6a63]">({items.length})</span></h2>
+      <h2 className="text-lg font-semibold">{title} <span className="text-sm font-normal text-[#6b6b73]">({items.length})</span></h2>
       {items.length ? (
-        <ul className="divide-y divide-[#f0e3b0] rounded-2xl bg-white ring-1 ring-[#f0e3b0]">
+        <ul className="divide-y divide-[#e3e7f5] rounded-2xl bg-white ring-1 ring-[#e3e7f5]">
           {items.map((basket) => (
             <li key={basket.id}><BasketCard basket={basket} href={basketPath(BASKETS_ADDRESS!, basket.id)} badge={badge} /></li>
           ))}
         </ul>
-      ) : <p className="rounded-2xl bg-white p-4 text-sm text-[#6b6a63] ring-1 ring-[#f0e3b0]">{empty}</p>}
+      ) : <p className="rounded-2xl bg-white p-4 text-sm text-[#6b6b73] ring-1 ring-[#e3e7f5]">{empty}</p>}
     </section>
   );
 }

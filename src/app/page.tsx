@@ -4,7 +4,7 @@ import { AgentIdSection, Baskets, Faq, Finale, Footer, Safety, Statement, Steps 
 
 export default function Landing() {
   return (
-    <div className="min-h-dvh bg-[#fffdf5] font-sans text-[#17171a]">
+    <div className="min-h-dvh bg-[#fdfdfc] font-sans text-[#17171a]">
       <Nav />
       <main>
         <Hero />

@@ -18,7 +18,7 @@ export function BasketRail({
 }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-[#f0e3b0] px-4 py-6 text-center text-xs text-[#8e8a76]">
+      <p className="rounded-2xl border border-dashed border-[#e3e7f5] px-4 py-6 text-center text-xs text-[#8e8d88]">
         Choose a stock above or draft from the feed.
       </p>
     );
@@ -38,7 +38,7 @@ export function BasketRail({
                   type="button"
                   aria-label={`Remove ${it.ticker}`}
                   onClick={() => onChange(removeItem(items, it.ticker))}
-                  className="grid h-6 w-6 place-items-center rounded-full text-[#8e8a76] hover:bg-rose-50 hover:text-rose-600"
+                  className="grid h-6 w-6 place-items-center rounded-full text-[#8e8d88] hover:bg-rose-50 hover:text-rose-600"
                 >
                   ×
                 </button>
@@ -53,13 +53,13 @@ export function BasketRail({
               disabled={items.length === 1}
               aria-label={`${it.ticker} weight`}
               onChange={(e) => onChange(setWeight(items, it.ticker, Number(e.target.value)))}
-              className="w-full accent-[#F0B90B] disabled:opacity-40"
+              className="w-full accent-[#0000FF] disabled:opacity-40"
             />
             {renderEvidence(it.ticker)}
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between border-t border-[#f3ecd0] pt-3 text-xs text-[#6b6a63]">
+      <div className="flex items-center justify-between border-t border-[#f3ecd0] pt-3 text-xs text-[#6b6b73]">
         <span>
           {items.length}/{MAX_ITEMS} stocks · <b className="text-[#17171a]">100%</b>
         </span>

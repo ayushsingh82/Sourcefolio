@@ -15,6 +15,7 @@ import type { PublishedBasket } from "@/lib/published";
 import { useMounted } from "@/lib/useMounted";
 import type { Quote } from "@/lib/prices";
 import type { FeedStatus, Mode, Post } from "@/lib/social";
+import { AppFooter } from "@/components/AppFooter";
 import { AppNav } from "@/components/AppNav";
 import { AgentIdGate } from "@/components/AgentIdGate";
 import { BasketRail } from "@/components/BasketRail";
@@ -23,18 +24,19 @@ import { DraftPanel } from "@/components/DraftPanel";
 import { PublishButton } from "@/components/PublishButton";
 import { Feed, FeedSkeleton } from "@/components/Feed";
 import { RiskNotice } from "@/components/RiskNotice";
+import { StockLogo } from "@/components/StockLogo";
 import { SourcePicker } from "@/components/SourcePicker";
 
 type DeskData = { posts: Post[]; quotes: Record<string, Quote>; sample: boolean; status: FeedStatus; message?: string };
 type CopySource = { address: string; id: string } | null;
 
-const HANDLES_KEY = "agent-baskets:x-handles";
-const MODE_KEY = "agent-baskets:feed-mode";
-const field = "w-full rounded-xl bg-[#fffdf5] px-3 py-2 text-sm ring-1 ring-[#f0e3b0] focus:outline-[#F0B90B]";
+const HANDLES_KEY = "sourcefolio:x-handles";
+const MODE_KEY = "sourcefolio:feed-mode";
+const field = "w-full rounded-xl bg-[#fdfdfc] px-3 py-2 text-sm ring-1 ring-[#e3e7f5] focus:outline-[#0000FF]";
 
 export function Desk({ from }: { from: CopySource }) {
   const mounted = useMounted();
-  return mounted ? <DeskBody from={from} /> : <main className="p-5">Opening the Desk…</main>;
+  return mounted ? <DeskBody from={from} /> : <main className="p-5">Opening your dashboard…</main>;
 }
 
 function DeskBody({ from }: { from: CopySource }) {
@@ -63,7 +65,7 @@ function DeskBody({ from }: { from: CopySource }) {
     queryFn: async (): Promise<DeskData> => {
       const params = new URLSearchParams({ mode, handles: handles.join(",") });
       const response = await fetch(`/api/desk?${params}`);
-      if (!response.ok) throw new Error("Could not load the Desk.");
+      if (!response.ok) throw new Error("Could not load the dashboard.");
       return response.json();
     },
   });
@@ -101,7 +103,7 @@ function DeskBody({ from }: { from: CopySource }) {
     setBasket(next);
     setDraft(null);
     setImported(record.id);
-    router.replace("/desk", { scroll: false });
+    router.replace("/app", { scroll: false });
   }
 
   function editEvidence(ticker: string, value: Evidence) {
@@ -113,15 +115,63 @@ function DeskBody({ from }: { from: CopySource }) {
   const hasDraft = Boolean(basket.items.length || basket.title || basket.note || draft);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
-      <AppNav active="/desk" />
+    <div className="flex min-h-dvh flex-col bg-[#fdfdfc] lg:pl-64">
+      <AppNav active="/app" />
 
-      <main className="mx-auto grid w-full max-w-[1200px] flex-1 items-start gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_390px]">
-        <section className="min-w-0 rounded-[28px] bg-white p-4 ring-1 ring-[#f0e3b0] sm:p-6">
-          <h1 className="text-xl font-semibold tracking-tight">Feed</h1>
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-5 lg:px-6 lg:pt-7">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <p className="mt-1 text-sm text-[#6b6b73]">Read the feed, build a basket, publish it with its sources.</p>
+          </div>
+          <dl className="flex flex-wrap gap-2 text-xs font-semibold">
+            {[
+              ["Posts", desk.data ? `${desk.data.posts.length - excludedPosts.length} selected` : "…"],
+              ["Basket", `${basket.items.length} of ${BSTOCKS.length} stocks`],
+              ["Feed", !desk.data ? "…" : desk.data.sample ? "Sample" : desk.data.status === "ok" ? "Live" : desk.data.status === "error" ? "Unavailable" : "Not connected"],
+            ].map(([term, value]) => (
+              <div key={term} className="flex gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-[#e3e7f5]">
+                <dt className="text-[#8e8d88]">{term}</dt><dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Add a stock">
+          {BSTOCKS.map((stock) => {
+            const quote = quotes[stock.ticker];
+            const change = quote?.change24hPct;
+            const added = basket.items.some((item) => item.ticker === stock.ticker);
+            return (
+              <button key={stock.ticker} type="button" onClick={() => add(stock.ticker)} disabled={added}
+                aria-label={added ? `$${stock.ticker} is in your basket` : `Add $${stock.ticker}`}
+                className={`flex flex-col gap-3 rounded-3xl bg-white p-4 text-left ring-1 transition ${added ? "ring-2 ring-[#0000FF]" : "ring-[#e3e7f5] hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(0,10,120,0.12)]"}`}>
+                <span className="flex items-center gap-3">
+                  <StockLogo ticker={stock.ticker} size={38} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold">{stock.ticker}</span>
+                    <span className="block truncate text-xs text-[#8e8d88]">{stock.name}</span>
+                  </span>
+                  <span aria-hidden className={`grid h-7 w-7 place-items-center rounded-full text-sm font-bold ${added ? "bg-[#0000FF] text-white" : "bg-[#eef1ff] text-[#0000FF]"}`}>{added ? "✓" : "+"}</span>
+                </span>
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="font-display text-xl font-bold tabular-nums">{quote?.priceUsd != null ? `$${quote.priceUsd.toFixed(2)}` : "No price"}</span>
+                  <span className={`text-xs font-semibold ${quote?.status === "stale" ? "text-amber-700" : (change ?? 0) >= 0 ? "text-emerald-600" : "text-rose-500"}`}>
+                    {quote?.status === "stale" ? "Stale" : change != null ? `${change >= 0 ? "▲" : "▼"} ${Math.abs(change).toFixed(1)}%` : ""}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <main className="mx-auto grid w-full max-w-[1200px] flex-1 items-start gap-4 p-4 lg:px-6 xl:grid-cols-[minmax(0,1fr)_390px]">
+        <section className="min-w-0 rounded-[28px] bg-white p-4 ring-1 ring-[#e3e7f5] sm:p-6">
+          <h2 className="text-2xl font-semibold tracking-tight">Feed</h2>
+          <p className="mt-1 text-sm text-[#6b6b73]">Choose the posts your agent should read.</p>
           <div className="mt-4"><SourcePicker mode={mode} handles={handles} onMode={(next) => { setMode(next); setExcludedPosts([]); }}
             onHandles={(next) => { setHandles(next); setExcludedPosts([]); }} /></div>
-          {desk.data?.sample && <p className="mt-4 rounded-xl bg-[#fff8dc] p-3 text-xs">Showing sample posts for preview.</p>}
+          {desk.data?.sample && <p className="mt-4 rounded-xl bg-[#f3f5ff] p-3 text-xs">Showing sample posts for preview.</p>}
           <div className="mt-2">
             {desk.isPending ? <FeedSkeleton /> : desk.isError || desk.data?.status === "error" ? (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
@@ -129,17 +179,20 @@ function DeskBody({ from }: { from: CopySource }) {
                 <button type="button" onClick={() => void desk.refetch()} className="underline">Retry</button>
               </div>
             ) : desk.data.posts.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[#6b6a63]">{desk.data.message ??
+              <p className="py-10 text-center text-sm text-[#6b6b73]">{desk.data.message ??
                 (mode === "following" ? "No recent posts from these accounts." : "No recent posts mention a supported stock.")}</p>
             ) : <Feed posts={desk.data.posts} quotes={quotes} sample={desk.data.sample} onAdd={add} excluded={excludedPosts}
               onSelect={(id) => setExcludedPosts((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id])} />}
           </div>
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-4 rounded-[28px] bg-white p-4 ring-1 ring-[#f0e3b0] sm:p-6">
-          <h2 className="text-xl font-semibold tracking-tight">Your basket</h2>
+        <aside className="flex min-w-0 flex-col gap-4 rounded-[28px] bg-white p-4 ring-1 ring-[#e3e7f5] sm:p-6">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">Your basket</h2>
+            <p className="mt-1 text-sm text-[#6b6b73]">Set the weights and keep a source for each stock.</p>
+          </div>
           {from && (
-            <div className="space-y-2 rounded-xl bg-[#fff8dc] p-3 text-sm" aria-live="polite">
+            <div className="space-y-2 rounded-xl bg-[#f3f5ff] p-3 text-sm" aria-live="polite">
               {incoming.isPending ? <p>Loading basket #{from.id}…</p> : incoming.isError ? (
                 <div><p>{incoming.error.message}</p><button type="button" className="underline" onClick={() => void incoming.refetch()}>Retry</button></div>
               ) : incoming.data.positions.some((position) => !position.ticker) ? <p>This basket contains an asset outside the current Desk catalog.</p> : (
@@ -150,18 +203,11 @@ function DeskBody({ from }: { from: CopySource }) {
                   </button>
                 </>
               )}
-              <button type="button" className="ml-3 underline" onClick={() => router.replace("/desk", { scroll: false })}>Dismiss</button>
+              <button type="button" className="ml-3 underline" onClick={() => router.replace("/app", { scroll: false })}>Dismiss</button>
             </div>
           )}
-          {imported && !from && <p role="status" className="text-sm">Basket #{imported} opened in the Desk.</p>}
+          {imported && !from && <p role="status" className="text-sm">Basket #{imported} opened in your dashboard.</p>}
           {basket.parent && <Link className="w-fit text-sm underline" href={basketPath(basket.parent.address, basket.parent.id)}>Based on basket #{basket.parent.id}</Link>}
-          <div className="flex flex-wrap gap-2" aria-label="Add a stock">
-            {BSTOCKS.map((stock) => <button key={stock.ticker} type="button" onClick={() => add(stock.ticker)}
-              disabled={basket.items.some((item) => item.ticker === stock.ticker)}
-              className="rounded-full bg-[#fff3c4] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
-              Add ${stock.ticker}
-            </button>)}
-          </div>
           {draft ? <DraftPanel draft={draft} quotes={quotes} onDiscard={() => setDraft(null)} onUse={(items) => {
             const evidence = Object.fromEntries(draft.reasons.map((reason) => [reason.ticker, {
               reason: reason.why, sourcePostId: reason.postId.startsWith("x:") ? reason.postId.slice(2) : "",
@@ -170,7 +216,7 @@ function DeskBody({ from }: { from: CopySource }) {
             setDraft(null);
           }} /> : <DraftButton posts={desk.data?.posts.filter((post) => !excludedPosts.includes(post.id)) ?? []} mode={mode} handles={handles} sample={Boolean(desk.data?.sample)} onDraft={setDraft} />}
           {basket.sample && (
-            <div className="space-y-2 rounded-xl bg-[#fff8dc] p-3 text-sm">
+            <div className="space-y-2 rounded-xl bg-[#f3f5ff] p-3 text-sm">
               <p>This sample draft is for preview.</p>
               <button type="button" className="font-semibold underline" onClick={() => setBasket(emptyDraft)}>Start a manual basket</button>
             </div>
@@ -181,11 +227,11 @@ function DeskBody({ from }: { from: CopySource }) {
           {basket.items.length > 0 && (
             <>
               <label className="flex flex-col gap-1 text-sm">
-                <span>Basket title <small className="text-[#6b6a63]">{byteLength(basket.title)}/{TITLE_MAX_BYTES}</small></span>
+                <span>Basket title <small className="text-[#6b6b73]">{byteLength(basket.title)}/{TITLE_MAX_BYTES}</small></span>
                 <input value={basket.title} maxLength={256} onChange={(event) => setBasket({ ...basket, title: event.target.value })} className={field} />
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                <span>Public note <small className="text-[#6b6a63]">{byteLength(basket.note)}/{NOTE_MAX_BYTES}</small></span>
+                <span>Public note <small className="text-[#6b6b73]">{byteLength(basket.note)}/{NOTE_MAX_BYTES}</small></span>
                 <textarea value={basket.note} maxLength={1000} rows={2} onChange={(event) => setBasket({ ...basket, note: event.target.value })} className={field} />
               </label>
             </>
@@ -194,6 +240,7 @@ function DeskBody({ from }: { from: CopySource }) {
         </aside>
       </main>
       <RiskNotice className="mx-auto w-full max-w-[1200px] px-5 pb-6" />
+      <AppFooter />
     </div>
   );
 }
@@ -202,7 +249,7 @@ function PositionEvidence({ ticker, evidence, onChange }: { ticker: string; evid
   const citation = sourceLink(evidence.sourcePostId.trim());
   return (
     <details className="text-xs">
-      <summary className="cursor-pointer text-[#6b6a63]">{ticker} rationale and source{evidence.reason && !evidence.sourcePostId ? " · Author entry" : ""}</summary>
+      <summary className="cursor-pointer text-[#6b6b73]">{ticker} rationale and source{evidence.reason && !evidence.sourcePostId ? " · Author entry" : ""}</summary>
       <div className="mt-2 space-y-2">
         <label className="block">
           Rationale ({byteLength(evidence.reason)}/{REASON_MAX_BYTES})
