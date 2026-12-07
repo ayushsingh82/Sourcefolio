@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import {AgentBaskets} from "../src/AgentBaskets.sol";
+import {IAgentId} from "../src/IAgentId.sol";
 import {MockAgentId} from "./MockAgentId.sol";
 
 interface Vm {
@@ -31,6 +32,51 @@ contract AgentBasketsTest {
         baskets = new AgentBaskets(identity, tokens);
     }
 
+    function testConstructorRejectsInvalidRegistryAndCatalog() public {
+        vm.expectRevert(AgentBaskets.InvalidConfiguration.selector);
+        new AgentBaskets(IAgentId(VISITOR), tokens);
+
+        address[4] memory invalidCatalog = tokens;
+        invalidCatalog[1] = address(0);
+        vm.expectRevert(AgentBaskets.InvalidConfiguration.selector);
+        new AgentBaskets(identity, invalidCatalog);
+
+        invalidCatalog[1] = invalidCatalog[0];
+        vm.expectRevert(AgentBaskets.InvalidConfiguration.selector);
+        new AgentBaskets(identity, invalidCatalog);
+    }
+
+    function testPublishRejectsZeroAndFivePositionsAndOversizedTitle() public {
+        vm.expectRevert(AgentBaskets.InvalidPositionCount.selector);
+        _send(new AgentBaskets.Position[](0), "Empty basket");
+
+        vm.expectRevert(AgentBaskets.InvalidPositionCount.selector);
+        _send(new AgentBaskets.Position[](5), "Too many positions");
+
+        vm.expectRevert(AgentBaskets.InvalidTitle.selector);
+        _send(_positions(), string(new bytes(65)));
+        require(baskets.nextId() == 1, "Rejected publications must not consume IDs");
+    }
+
+    function testFuzzExactWeightsRoundTrip(uint16 input) public {
+        uint16 firstWeight = uint16(uint256(input) % 9_999 + 1);
+        uint16 secondWeight = 10_000 - firstWeight;
+        AgentBaskets.Position[] memory positions = _positions();
+        positions[0].weightBps = firstWeight;
+        positions[1].weightBps = secondWeight;
+
+        vm.prank(AUTHOR);
+        uint256 id = baskets.publish(positions, "Weighted basket", "", 0);
+        AgentBaskets.Basket memory record = baskets.getBasket(id);
+        require(record.positions[0].weightBps == firstWeight, "First weight changed");
+        require(record.positions[1].weightBps == secondWeight, "Second weight changed");
+
+        positions[1].weightBps = secondWeight + 1;
+        vm.expectPartialRevert(AgentBaskets.InvalidWeightTotal.selector);
+        _send(positions, "Overweight basket");
+        require(baskets.nextId() == id + 1, "Rejected allocation must not consume an ID");
+    }
+
     function testPublishCopyAndFork() public {
         vm.expectEmit(true, true, true, true, address(baskets));
         emit BasketPublished(1, AUTHOR, 0);
@@ -58,6 +104,7 @@ contract AgentBasketsTest {
         require(baskets.getBasket(forkId).parentId == id);
         uint256 revisionId = _publish(AUTHOR, id);
         require(baskets.getBasket(revisionId).parentId == id);
+        require(keccak256(abi.encode(baskets.getBasket(id))) == keccak256(abi.encode(record)), "Original changed");
 
         vm.expectRevert(AgentBaskets.AlreadyCopied.selector);
         vm.prank(COPIER);
