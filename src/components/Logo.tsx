@@ -5,7 +5,7 @@ export function Logo({ size = 32 }: { size?: number }) {
       style={{ width: size, height: size, fontSize: size * 0.5 }}
       aria-hidden
     >
-      A
+      S
     </span>
   );
 }

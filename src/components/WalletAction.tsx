@@ -41,7 +41,7 @@ export function WalletAction({ account, target, actionId, data, reason, label, t
   result: (receipt: TransactionReceipt) => React.ReactNode | null;
 }) {
   const connection = useConnection();
-  const key = `agent-baskets:tx:${chain.id}:${target.toLowerCase()}:${account.toLowerCase()}:${actionId}`;
+  const key = `sourcefolio:tx:${chain.id}:${target.toLowerCase()}:${account.toLowerCase()}:${actionId}`;
   const [pending, setPending] = useState(() => saved(key));
   const [review, setReview] = useState<Hex>();
   const [otherTab, setOtherTab] = useState(false);

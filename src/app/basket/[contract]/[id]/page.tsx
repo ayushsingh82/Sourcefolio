@@ -27,9 +27,9 @@ const loadBasket = cache(async (contract: string, id: string) => {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { contract, id } = await params;
   const basket = await loadBasket(contract, id);
-  if (!basket || basket === "unavailable") return { title: "Basket · Agent Baskets" };
+  if (!basket || basket === "unavailable") return { title: "Basket · Sourcefolio" };
   return {
-    title: `${basket.title} · Agent Baskets`,
+    title: `${basket.title} · Sourcefolio`,
     description: basket.note || `A published research basket with ${basket.positions.length} positions.`,
     openGraph: { title: basket.title, description: basket.note || "Published allocation on BNB Smart Chain." },
     twitter: { card: "summary_large_image", title: basket.title },

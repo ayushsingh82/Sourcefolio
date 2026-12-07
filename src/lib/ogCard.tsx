@@ -14,8 +14,8 @@ export function ogCard({ kicker, title, positions = [], footer }: Card) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: CREAM, padding: 64, color: INK, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: INK, color: YELLOW, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, fontWeight: 900 }}>A</div>
-          <div style={{ fontSize: 34, fontWeight: 700 }}>Agent Baskets</div>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: INK, color: YELLOW, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, fontWeight: 900 }}>S</div>
+          <div style={{ fontSize: 34, fontWeight: 700 }}>Sourcefolio</div>
           <div style={{ marginLeft: "auto", fontSize: 26, color: "#6b6a63" }}>{kicker}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>

@@ -13,12 +13,12 @@ if (metadataBase && (
   metadataBase.username || metadataBase.password ||
   metadataBase.pathname !== "/" || metadataBase.search || metadataBase.hash
 )) {
-  throw new Error("SITE_URL must be an HTTP(S) origin, for example https://agent-baskets.example.");
+  throw new Error("SITE_URL must be an HTTP(S) origin, for example https://sourcefolio.example.");
 }
 
 export const metadata: Metadata = {
   metadataBase,
-  title: "Agent Baskets",
+  title: "Sourcefolio",
   description:
     "Your feed is your basket, and your agent builds it. Draft baskets of tokenized stocks from X posts and publish them onchain under your Agent ID.",
 };

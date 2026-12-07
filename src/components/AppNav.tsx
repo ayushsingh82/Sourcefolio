@@ -21,7 +21,7 @@ export function AppNav({ active }: { active?: Section }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link href="/" className="flex items-center gap-2.5">
           <Logo size={30} />
-          <span className="font-semibold">Agent Baskets</span>
+          <span className="font-semibold">Sourcefolio</span>
         </Link>
         <nav aria-label="Main" className="flex flex-wrap gap-1">
           {LINKS.map(([label, href]) => {

@@ -8,7 +8,7 @@ export default function About() {
     <div className="flex min-h-dvh flex-col bg-[#fffdf5]">
     <AppNav active="/about" />
     <main className="mx-auto w-full max-w-3xl space-y-6 p-5 sm:p-8">
-      <h1 className="text-3xl font-semibold tracking-tight">About Agent Baskets</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">About Sourcefolio</h1>
       <div className="space-y-5 rounded-[28px] bg-white p-5 ring-1 ring-[#f0e3b0] sm:p-7">
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">How Agent ID is used</h2>
@@ -22,7 +22,7 @@ export default function About() {
           <h2 className="text-lg font-semibold">Contract addresses</h2>
           <dl className="space-y-3 text-sm">
             <div>
-              <dt className="font-semibold">Agent Baskets</dt>
+              <dt className="font-semibold">Sourcefolio</dt>
               <dd className="break-all">
                 {BASKETS_ADDRESS ? publicExplorer
                   ? <a className="underline" href={`https://bscscan.com/address/${BASKETS_ADDRESS}`} target="_blank" rel="noreferrer">{BASKETS_ADDRESS}</a>

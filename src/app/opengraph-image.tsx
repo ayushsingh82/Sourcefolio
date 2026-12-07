@@ -1,6 +1,6 @@
 import { ogCard, ogSize } from "@/lib/ogCard";
 
-export const alt = "Agent Baskets: sourced bStocks baskets from your X feed, published on BNB Smart Chain";
+export const alt = "Sourcefolio: sourced bStocks baskets from your X feed, published on BNB Smart Chain";
 export const size = ogSize;
 export const contentType = "image/png";
 

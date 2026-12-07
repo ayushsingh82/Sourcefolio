@@ -2,7 +2,7 @@ import { configuredBasket, parseBasketId } from "@/lib/chain";
 import { ogCard, ogSize } from "@/lib/ogCard";
 import { readBasket } from "@/lib/published";
 
-export const alt = "A published Agent Baskets allocation";
+export const alt = "A published Sourcefolio allocation";
 export const size = ogSize;
 export const contentType = "image/png";
 

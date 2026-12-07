@@ -152,7 +152,7 @@ export function Finale() {
 export function Footer() {
   return (
     <footer className={`${wrap} pb-12 pt-6`}>
-      <div className="flex items-center gap-2.5"><Logo size={28} /><span className="font-semibold tracking-tight">Agent Baskets</span></div>
+      <div className="flex items-center gap-2.5"><Logo size={28} /><span className="font-semibold tracking-tight">Sourcefolio</span></div>
       {BASKETS_ADDRESS && (
         <p className="mt-4 text-sm">
           Contract on BNB Smart Chain:{" "}

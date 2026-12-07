@@ -33,7 +33,7 @@ export function Nav() {
       >
         <Link href="/" className="flex items-center gap-2.5 text-[#17171a]">
           <Logo size={36} />
-          <span className="text-xl font-semibold tracking-tight">Agent Baskets</span>
+          <span className="text-xl font-semibold tracking-tight">Sourcefolio</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">
           {LINKS.map(([label, href]) => (

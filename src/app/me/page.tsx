@@ -3,7 +3,7 @@ import { AppNav } from "@/components/AppNav";
 import { MyBaskets } from "@/components/MyBaskets";
 import { RiskNotice } from "@/components/RiskNotice";
 
-export const metadata: Metadata = { title: "My baskets · Agent Baskets" };
+export const metadata: Metadata = { title: "My baskets · Sourcefolio" };
 
 export default function MePage() {
   return (

@@ -28,8 +28,8 @@ import { SourcePicker } from "@/components/SourcePicker";
 type DeskData = { posts: Post[]; quotes: Record<string, Quote>; sample: boolean; status: FeedStatus; message?: string };
 type CopySource = { address: string; id: string } | null;
 
-const HANDLES_KEY = "agent-baskets:x-handles";
-const MODE_KEY = "agent-baskets:feed-mode";
+const HANDLES_KEY = "sourcefolio:x-handles";
+const MODE_KEY = "sourcefolio:feed-mode";
 const field = "w-full rounded-xl bg-[#fffdf5] px-3 py-2 text-sm ring-1 ring-[#f0e3b0] focus:outline-[#F0B90B]";
 
 export function Desk({ from }: { from: CopySource }) {

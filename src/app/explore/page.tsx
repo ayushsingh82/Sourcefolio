@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, ListSkeleton } from "@/components/States";
 import { BASKETS_ADDRESS, basketPath, parseBasketId } from "@/lib/chain";
 import { recentBaskets } from "@/lib/published";
 
-export const metadata: Metadata = { title: "Explore baskets · Agent Baskets" };
+export const metadata: Metadata = { title: "Explore baskets · Sourcefolio" };
 
 type Query = Promise<{ before?: string | string[] }>;
 
