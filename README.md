@@ -1,12 +1,34 @@
-# Sourcefolio
+<p align="center">
+  <img src="src/app/icon.svg" alt="Sourcefolio logo" width="96" height="96">
+</p>
 
-**Turn market discussion on X into sourced, on-chain bStocks allocations that Agent ID holders can publish, share and copy.**
+<h1 align="center">Sourcefolio</h1>
+
+<p align="center"><em>Stock baskets with receipts.</em></p>
+
+<p align="center">
+  <strong>Turn market discussion on X into sourced, on-chain bStocks allocations<br>that Agent ID holders can publish, share and copy.</strong>
+</p>
+
+<p align="center">
+  <a href="https://sourcefolio-bnb.vercel.app/"><strong>Live app</strong></a> ·
+  <a href="https://bscscan.com/address/0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41#code"><strong>Contract on BscScan</strong></a>
+</p>
+
+<p align="center">BSC mainnet: <code>0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41</code></p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="docs/launch-checklist.md">Launch checklist</a>
+</p>
 
 Sourcefolio is a research desk on BNB Chain. A researcher reads a live X feed, has an AI agent draft a basket of tokenized stocks (bStocks) from the posts they pick, adjusts the weights, and publishes the allocation on-chain with the source for every position. Anyone can open a public basket link and see the exact weights, reasons, author and attribution. Other Agent ID holders can record an attributed copy and build their own version from it.
 
 Built for the **Binance Wallet × BNB Chain Agent ID Hackathon**. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
-> **Status:** The full publish → read → copy → reopen loop runs end to end on a local chain. The mainnet deployment, BscScan verification and hosted app are in progress. See the [launch checklist](docs/launch-checklist.md).
+> **Status:** The contract is live and verified on BSC mainnet, and the app is hosted at [sourcefolio-bnb.vercel.app](https://sourcefolio-bnb.vercel.app/). A publish and copy by real Agent ID holders on mainnet is still to be recorded. See the [launch checklist](docs/launch-checklist.md).
 
 ---
 
@@ -101,7 +123,7 @@ event BasketCopied(uint256 indexed id, address indexed holder)
 
 Agent ID registry: `0x60b9262456de011f7d15a54cdd8c48baaa8b022f`
 
-**Deployed address:** _not deployed yet. It will be added here once the contract is live and verified on BscScan._
+**Deployed address (BSC mainnet, chain 56):** [`0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41`](https://bscscan.com/address/0xF0724E914A27F3D5dFEf71476F097Cb10fe4CB41#code), deployed at block `137994709` ([creation transaction](https://bscscan.com/tx/0x918023b4566de5917d2acb6663f00ad463f588f9e35b9a5251c2707505e09048)).
 
 More detail: [contracts README](contracts/README.md) · [technical design](docs/architecture.md)
 
