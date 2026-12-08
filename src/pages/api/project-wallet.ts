@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { z } from "zod";
 import { BASKETS_ADDRESS, canUseProjectWallet, chain } from "@/lib/chain";
 import { BSC_MAINNET_BASKETS_ADDRESS, PROJECT_AGENT_WALLET } from "@/lib/constant";
+import { walletSettingsSchema } from "@/lib/binanceWalletSettings";
 import { walletCall, walletLoopbackHosts } from "@/lib/projectWalletCall";
 
 const reviews = new Map<string, { requestId: string; expiresAt: number }>();
@@ -68,16 +69,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     const call = walletCall(req.body?.data);
     if (req.body?.step !== "preview" || !call) return res.status(400).json({ error: "Choose a valid basket to publish or copy." });
-    const settings = z.object({ devMode: z.object({ enabled: z.boolean(), expiresAt: z.number().nullish() }).nullish() }).parse(await baw(["wallet", "settings"]));
-    if (!settings.devMode?.enabled || (settings.devMode.expiresAt ?? 0) <= Date.now() / 1000) throw new Error("Enable Developer Mode in Binance → Agentic Wallet → Settings, then retry.");
+    const settings = walletSettingsSchema.parse(await baw(["wallet", "settings"]));
+    if (!settings.devMode?.enabled || (settings.devMode.expiresAt ?? 0) <= Date.now()) throw new Error("Enable Developer Mode in Binance → Agentic Wallet → Settings, then retry.");
     const wallet = z.object({ addresses: z.array(z.object({ binanceChainId: z.coerce.string(), address: z.string() })) }).parse(await baw(["wallet", "address"]));
     if (!wallet.addresses.some(a => a.binanceChainId === String(chain.id) && a.address.toLowerCase() === PROJECT_AGENT_WALLET.address.toLowerCase())) throw new Error("Pair the cogenta.ai BSC wallet on this computer.");
     const preview = previewSchema.parse(await baw(["contract-call", "preview", "--binanceChainId", String(chain.id), "--from", PROJECT_AGENT_WALLET.address, "--to", BSC_MAINNET_BASKETS_ADDRESS, "--value", "0", "--inputData", call.data]));
     if (preview.simulationResult.simulationCode !== "000000000" || preview.simulationResult.simulationErrorDetail) throw new Error("Binance simulation failed. Check the draft and wallet balance.");
-    if (!preview.requireConfirmation) throw new Error("Binance would sign this call immediately. This approval-only flow stopped before sending. You can publish with a connected eligible wallet instead.");
-    if (preview.expiresAt <= Date.now() || reviews.size >= 64) throw new Error("This preview is unavailable. Try again shortly.");
-    const ticket = randomUUID();
-    reviews.set(ticket, { requestId: preview.requestId, expiresAt: preview.expiresAt });
+    if (preview.expiresAt <= Date.now()) throw new Error("This preview expired. Preview the basket again.");
+    let ticket: string | null = null;
+    if (preview.requireConfirmation) {
+      if (reviews.size >= 64) throw new Error("Too many open wallet reviews. Try again shortly.");
+      ticket = randomUUID();
+      reviews.set(ticket, { requestId: preview.requestId, expiresAt: preview.expiresAt });
+    }
     const warnings = [...preview.risks.riskDetails.map(r => [r.title, r.description].filter(Boolean).join(" — ")),
       ...Object.entries(preview.risks.addresses).flatMap(([address, entry]) => entry.riskDetails.map(r => [address, r.title, r.description].filter(Boolean).join(" — "))),
       ...preview.risks.riskBehaviors.map(r => JSON.stringify(r))];
@@ -87,6 +91,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     return res.json({ ticket, warnings, parsed: preview.parsedTx, simulation: preview.simulationResult, description: call.description });
   } catch (error) {
-    return res.status(422).json({ error: error instanceof Error && !(error instanceof z.ZodError) && !(error instanceof SyntaxError) ? error.message : "The wallet returned an unrecognized response. Check Binance for the current status." });
+    if (error instanceof z.ZodError) {
+      const field = error.issues[0]?.path.join(".") || "response";
+      return res.status(502).json({ error: `Sourcefolio could not read Binance’s ${field} field.` });
+    }
+    if (error instanceof SyntaxError) return res.status(502).json({ error: "Binance CLI returned invalid JSON." });
+    return res.status(422).json({ error: error instanceof Error ? error.message : "Binance could not complete the request." });
   }
 }

@@ -32,7 +32,7 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
   const target = BSC_MAINNET_BASKETS_ADDRESS;
   const mounted = useMounted();
   const local = mounted && walletLoopbackHosts.includes(window.location.hostname);
-  const [review, setReview] = useState<{ ticket: string; description: string; warnings: string[]; parsed: Record<string, unknown>; simulation: Record<string, unknown> }>();
+  const [review, setReview] = useState<{ ticket: string | null; description: string; warnings: string[]; parsed: Record<string, unknown>; simulation: Record<string, unknown> }>();
   const [pending, setPending] = useState(false);
   const [order, setOrder] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -45,11 +45,11 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
     try {
       const response = await fetch("/api/project-wallet", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(review ? { step: "confirm", ticket: review.ticket } : { step: "preview", data }),
+        body: JSON.stringify(review?.ticket ? { step: "confirm", ticket: review.ticket } : { step: "preview", data }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Binance could not complete the request.");
-      if (!review) {
+      if (!review?.ticket) {
         setReview(result);
       } else {
         setReview(undefined);
@@ -62,7 +62,7 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
     } catch (error) {
       setReview(undefined);
       const message = error instanceof Error ? error.message : "The wallet request was interrupted.";
-      setFeedback(review ? `${message} Check the order in Binance before retrying.` : message);
+      setFeedback(review?.ticket ? `${message} Check the order in Binance before retrying.` : message);
     } finally {
       setPending(false);
     }
@@ -94,13 +94,14 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
         {review && <div className="space-y-2">
           <p className="whitespace-pre-line break-words">{review.description}</p>
           <p>From {PROJECT_AGENT_WALLET.name} to AgentBaskets.</p>
+          {review.ticket === null && <p role="status">Preview succeeded. Binance would sign this call without a phone prompt. To publish or copy with wallet confirmation, connect a wallet that holds an Agent ID and select the option to use your own ID.</p>}
           {review.warnings.map((warning, index) => <p key={index} role="alert">{warning}</p>)}
           <details><summary>Binance transaction and simulation details</summary>
             <pre className="whitespace-pre-wrap break-all text-xs">{JSON.stringify({ from: PROJECT_AGENT_WALLET.address, to: target, ...review.parsed, simulation: review.simulation }, null, 2)}</pre>
           </details>
         </div>}
         {!order && <button type="button" disabled={pending} className={buttonClass} onClick={() => void requestApproval()}>
-          {pending ? "Contacting Binance…" : review ? "Send to Binance for approval" : "Preview in Binance"}
+          {pending ? "Contacting Binance…" : review?.ticket ? "Send to Binance for approval" : review ? "Refresh preview" : "Preview in Binance"}
         </button>}
         <p role="status">{feedback}</p>
         {order && <p className="break-all text-xs">Binance order {order}</p>}
