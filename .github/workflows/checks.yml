@@ -38,6 +38,6 @@ jobs:
           pnpm release:test
       - name: Check the web app
         run: |
-          node --test tests/binanceWalletSettings.test.mjs
+          node --test tests/*.test.mjs
           pnpm lint
           pnpm build

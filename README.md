@@ -157,7 +157,7 @@ node contracts/script/local-fixture.mjs --seed
 
 Copy the printed variables into `.env.local` and restart `pnpm dev`. The fixture deploys the real contract against a mock Agent ID registry. The first two Anvil accounts are holders, and later accounts let you test the ineligible state. `--seed` publishes and copies a sample basket so `/explore` has content. See [Test the app with Anvil](contracts/README.md#test-the-app-with-anvil).
 
-For **Publish with cogenta.ai**, pair the official Binance CLI on the computer running Sourcefolio and enable Developer Mode in the Binance app. Select **Preview in Binance**, review the basket and Binance simulation, then **Send to Binance for approval**. A hosted draft opens on the paired computer at localhost:3000 for review. The owner approves the mainnet transaction in Binance.
+For **Publish with cogenta.ai**, pair the official Binance CLI on the computer running Sourcefolio and enable Developer Mode in the Binance app. Select **Preview in Binance**, review the basket and Binance simulation, then follow the confirmation route shown. **Review and send…** opens a Sourcefolio desktop dialog on the paired computer. Confirming broadcasts via Binance immediately. **Send to Binance for approval** sends an order for phone approval when Binance requires it. A hosted draft opens on the paired computer at localhost:3000 for review.
 
 ## Environment variables
 

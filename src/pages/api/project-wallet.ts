@@ -4,10 +4,11 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { z } from "zod";
 import { BASKETS_ADDRESS, canUseProjectWallet, chain } from "@/lib/chain";
 import { BSC_MAINNET_BASKETS_ADDRESS, PROJECT_AGENT_WALLET } from "@/lib/constant";
+import { confirmLocalBroadcast } from "@/lib/confirmLocalBroadcast";
 import { walletSettingsSchema } from "@/lib/binanceWalletSettings";
 import { walletCall, walletLoopbackHosts } from "@/lib/projectWalletCall";
 
-const reviews = new Map<string, { requestId: string; expiresAt: number }>();
+const reviews = new Map<string, { requestId: string; expiresAt: number; localPrompt?: string }>();
 const risk = z.object({ title: z.string(), description: z.string().optional() });
 const previewSchema = z.object({
   requestId: z.string().min(1), expiresAt: z.number(), requireConfirmation: z.boolean(),
@@ -62,7 +63,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (req.body?.step === "confirm") {
       const review = reviews.get(req.body.ticket);
       if (!review) return res.status(409).json({ error: "This review expired or was already sent. Check Binance before preparing another." });
+      if (Boolean(review.localPrompt) !== (req.body.directBroadcast === true)) {
+        return res.status(409).json({ error: "Preview again to review how Binance will sign this request." });
+      }
       reviews.delete(req.body.ticket);
+      if (review.localPrompt) {
+        let approved;
+        try {
+          approved = await confirmLocalBroadcast(review.localPrompt);
+        } catch {
+          return res.status(503).json({ error: "Could not open the confirmation on the paired computer. Open Sourcefolio in a desktop session and preview again." });
+        }
+        if (!approved) return res.json({ status: "CANCELLED" });
+        if (Date.now() >= review.expiresAt) return res.status(409).json({ error: "The preview expired while awaiting confirmation. Preview again." });
+      }
       const order = z.object({ status: z.string(), orderId: z.string(), txHash: z.string().nullish() }).parse(
         await baw(["contract-call", "execute", "--requestId", review.requestId]));
       return res.json(order);
@@ -76,12 +90,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const preview = previewSchema.parse(await baw(["contract-call", "preview", "--binanceChainId", String(chain.id), "--from", PROJECT_AGENT_WALLET.address, "--to", BSC_MAINNET_BASKETS_ADDRESS, "--value", "0", "--inputData", call.data]));
     if (preview.simulationResult.simulationCode !== "000000000" || preview.simulationResult.simulationErrorDetail) throw new Error("Binance simulation failed. Check the draft and wallet balance.");
     if (preview.expiresAt <= Date.now()) throw new Error("This preview expired. Preview the basket again.");
-    let ticket: string | null = null;
-    if (preview.requireConfirmation) {
-      if (reviews.size >= 64) throw new Error("Too many open wallet reviews. Try again shortly.");
-      ticket = randomUUID();
-      reviews.set(ticket, { requestId: preview.requestId, expiresAt: preview.expiresAt });
-    }
     const warnings = [...preview.risks.riskDetails.map(r => [r.title, r.description].filter(Boolean).join(" — ")),
       ...Object.entries(preview.risks.addresses).flatMap(([address, entry]) => entry.riskDetails.map(r => [address, r.title, r.description].filter(Boolean).join(" — "))),
       ...preview.risks.riskBehaviors.map(r => JSON.stringify(r))];
@@ -89,7 +97,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const changes = preview.simulationResult[field];
       if (Array.isArray(changes) && changes.length) warnings.push(`${field}: ${JSON.stringify(changes)}`);
     }
-    return res.json({ ticket, warnings, parsed: preview.parsedTx, simulation: preview.simulationResult, description: call.description });
+    if (reviews.size >= 64) throw new Error("Too many open wallet reviews. Try again shortly.");
+    const ticket = randomUUID();
+    const localPrompt = preview.requireConfirmation ? undefined : [
+      `Confirm to ${call.action} on BSC mainnet now. Binance will sign with ${PROJECT_AGENT_WALLET.name} and broadcast immediately. Network fees apply.`,
+      `From ${PROJECT_AGENT_WALLET.address}\nTo AgentBaskets ${BSC_MAINNET_BASKETS_ADDRESS}\nValue 0 BNB`,
+      call.description, ...warnings,
+    ].join("\n\n");
+    reviews.set(ticket, { requestId: preview.requestId, expiresAt: preview.expiresAt, localPrompt });
+    return res.json({ ticket, requireConfirmation: preview.requireConfirmation, warnings, parsed: preview.parsedTx, simulation: preview.simulationResult, description: call.description });
   } catch (error) {
     if (error instanceof z.ZodError) {
       const field = error.issues[0]?.path.join(".") || "response";
