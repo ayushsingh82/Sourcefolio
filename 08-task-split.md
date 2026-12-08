@@ -39,20 +39,20 @@ The verified mainnet contract is ready for Ayush to use. Each holder signs with 
 | Buy route decision (A, B or C) | Shikhar | `BasketBuy`, `ConfirmModal` for buys |
 | bStocks address list and price source | Shikhar | `/api/prices`, `TickerChip`, the draft allow-list |
 | Deployed contract address | Shikhar | Landing page, `/about`, submission |
-| X API bearer token (`X_BEARER_TOKEN`) | Ayush | Real posts in `/api/desk` and `Feed` (until then the feed shows labelled sample posts) |
+| X API bearer token (`X_BEARER_TOKEN`) | Ayush | Local bearer configured. X returned HTTP 402 (credits depleted) on December 8. Fund the X project and retry live account and cashtag searches. Saved public posts are available. |
 | Live app URL | Ayush | Submission, outreach, X post |
 
-## Progress: app side (updated 2026-12-04)
+## Progress: app side (updated 2026-12-08)
 
 Implemented app work.
 
 | Area | Done | Files |
 |---|---|---|
 | Wallet and identity | Injected wallet connect on `bsc` (no QR), switch-network button, own Agent ID check via `balanceOf`, badge, gate around publish/copy | `src/lib/agentId.ts`, `ConnectButton`, `AgentIdBadge`, `AgentIdGate` |
-| Prices | `/api/prices` from GeckoTerminal (`bsc`), last-good fallback marked stale, `TickerChip` with sample/stale/missing states | `src/lib/prices.ts`, `src/app/api/prices/route.ts`, `TickerChip` |
-| Feed | `/api/desk` (X only, accounts you follow or cashtag search), `SourcePicker`, `Feed` with loading/error/empty states. Labelled sample posts until `X_BEARER_TOKEN` is set | `src/lib/social.ts`, `src/app/api/desk/route.ts`, `SourcePicker`, `Feed` |
+| Prices | `/api/prices` from GeckoTerminal (`bsc`), last-good fallback marked stale, `TickerChip` with live/stale/missing states | `src/lib/prices.ts`, `src/app/api/prices/route.ts`, `TickerChip` |
+| Feed | `/api/desk` (X only, accounts you follow or cashtag search), `SourcePicker`, `Feed` with loading/error/empty states. Saved X posts show dated summaries and original links for AWS, NVIDIA, Apple and Tesla | `src/lib/social.ts`, `src/app/api/desk/route.ts`, `SourcePicker`, `Feed` |
 | Basket building | Weights in 0.01% steps, always exactly 100%, max 4 stocks, `toBps()` for the contract | `src/lib/basket.ts`, `BasketRail` |
-| Agent | `/api/draft-basket` (`claude-sonnet-5-5`, structured output, allow-list + cited-post + weight checks, one retry, per-IP limit). Rule-based "sample draft" until `ANTHROPIC_API_KEY` is set | `src/lib/draft.ts`, `src/app/api/draft-basket/route.ts`, `DraftButton`, `DraftPanel` |
+| Agent | `/api/draft-basket` (`claude-sonnet-5-5`, structured output, allow-list + cited-post + weight checks, one retry, per-IP limit). Saved posts support an editable equal-weight draft with original post IDs, independently of the model | `src/lib/draft.ts`, `src/app/api/draft-basket/route.ts`, `DraftButton`, `DraftPanel` |
 | Desk | `/app` puts it together: feed, basket rail, agent draft, gated publish button | `src/components/Desk.tsx` |
 | Shared UI | One `AppNav` on every app page (active link, Agent ID badge, wallet), shared `EmptyState` / `ErrorState` / `Skeleton`, `BasketCard` with truncated author addresses | `AppNav`, `States`, `BasketCard` |
 | My baskets | `/me`: connected wallet, own Agent ID status, baskets you published and copied (scans the latest 300 publications) | `src/app/me/page.tsx`, `MyBaskets`, `src/app/api/baskets/[contract]/holder/[holder]/route.ts`, `holderBaskets()` in `src/lib/published.ts` |

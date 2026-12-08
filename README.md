@@ -145,7 +145,7 @@ cp .env.example .env.local   # fill in what you have
 pnpm dev
 ```
 
-Open <http://localhost:3000/desk>. Without X or Anthropic credentials, development mode shows labelled sample posts and a rule-based sample draft. You can still build a basket by hand.
+Open <http://localhost:3000/app>. Saved X posts have dated summaries and original links. An equal-weight draft works without X or Anthropic credentials. Live search and agent drafting use the configured providers. You can still build a basket by hand.
 
 ### Try publishing and copying locally
 
@@ -159,7 +159,7 @@ Copy the printed variables into `.env.local` and restart `pnpm dev`. The fixture
 
 ## Environment variables
 
-See [`.env.example`](.env.example) for the full list.
+Copy [`.env.example`](.env.example) for provider configuration. The optional deployment and rehearsal overrides are listed below.
 
 | Variable | Scope | Purpose |
 |---|---|---|
@@ -171,7 +171,9 @@ See [`.env.example`](.env.example) for the full list.
 | `BSC_RPC_URL`, `BSC_FALLBACK_RPC_URL` | Server | RPCs for basket reads and scripts. |
 | `X_BEARER_TOKEN` | Server | X API token with `tweets/search/recent` access. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Server | Claude credentials and model for drafting. |
-| `DEMO_MODE` | Server | Set to `1` for an explicitly labelled sample preview. |
+| `DEMO_MODE` | Server | Set to `1` to default to saved X posts outside Vercel. Loopback hosts open Saved X posts automatically. |
+| `NEXT_PUBLIC_PROJECT_WALLET_DEMO` | Public | Set to `1` for the local cogenta.ai wallet rehearsal. |
+| `NEXT_PUBLIC_LOCAL_AGENT_ID_ADDRESS` | Public | Agent ID registry for a loopback Anvil RPC. |
 
 Never commit `.env.local` or paste secrets in issues or chat.
 

@@ -75,9 +75,27 @@ Import the standalone GitHub repo in the team’s Vercel project with Next.js au
 | `DEMO_MODE` | Leave unset for production |
 | `X_BEARER_TOKEN`, `ANTHROPIC_API_KEY` | Add in Vercel as server-only values for live drafting |
 
-Ayush sets up the project's X Developer app with Recent Search access. Put `X_BEARER_TOKEN` in the ignored `.env.local` to run `node --env-file=.env.local scripts/check-x.mjs`, then set it as a server-only production variable in Vercel. Run `node scripts/check-desk-draft.mjs "$SITE_URL" --live` against the hosted app once X and Claude are configured. If credentials are delayed, publish a manually reviewed basket with real public sources and describe the live demo as manual. [X Recent Search](https://docs.x.com/x-api/posts/search/introduction) · [Environment reference](../.env.example) · [Provider rehearsal](launch-checklist.md#preview-rehearsal)
+Ayush sets up the project's X Developer app with Recent Search access. Put `X_BEARER_TOKEN` in the ignored local env file (for `.env`, run `node --env-file=.env scripts/check-x.mjs`), then set it as a server-only production variable in Vercel. If X returns HTTP 402, check API credit balance in the X Developer Console. Once funded, use **Retry** in either live feed tab. Run `node scripts/check-desk-draft.mjs "$SITE_URL" --live` against the hosted app once X and Claude are configured. If credentials are delayed, publish a manually reviewed basket with real public sources and describe the live demo as manual. [X Recent Search](https://docs.x.com/x-api/posts/search/introduction) · [Environment reference](../.env.example) · [Provider rehearsal](launch-checklist.md#preview-rehearsal)
 
 ## 4. Ayush leads the mainnet rehearsal
+
+### Two-minute judge walkthrough
+
+For a local production recording, set `NEXT_PUBLIC_PROJECT_WALLET_DEMO=1` before running `pnpm build`, then run `pnpm start`. The project compiles Tailwind utilities through its configured Turbopack loader. At desktop width, confirm the stock cards sit above a two-column feed and basket.
+
+| Time | On screen | What to say |
+| --- | --- | --- |
+| 0:00–0:25 | Open the dashboard and choose **Saved X posts**. Open the AWS source, then return to the desk. | “AWS announced that NVIDIA Vera Rubin instances were available on EC2. Here is the original post and its publication date.” |
+| 0:25–0:55 | Select just the AWS post. Choose **Build equal-weight draft**. Show the AMZN and NVDA reasons and source links. | “One announcement involves two companies. I can use a 50/50 starting allocation and inspect the source behind both positions.” |
+| 0:55–1:25 | Choose **Use this draft**, give it the title **AWS and NVIDIA compute**, adjust the weights and expand a rationale. | “These are editable research weights. The prices above come from bStock markets on BNB Chain. Publishing records the allocation and evidence.” |
+| 1:25–2:00 | Show the wallet review or a previously confirmed basket with its actual publisher, transaction and X links. | “An Agent ID holder approves the publication. Anyone with its public link can inspect the record.” Show the confirmation or copy count only if that transaction has settled. |
+
+### Record locally with the project wallet
+
+1. Set `NEXT_PUBLIC_PROJECT_WALLET_DEMO=1` in `.env.local` and restart the local app. Leave it unset for the hosted product. Connect your browser wallet if desired. If it lacks an Agent ID, the **Use cogenta.ai for the demo** panel opens in the Desk and on eligible basket pages.
+2. Apply the sourced draft above or build a basket by hand, then review it. With the official `baw` CLI paired to `cogenta.ai` on your device and Developer Mode enabled in Binance, run the preview command from the panel. The browser displays unsigned calldata. Wallet pairing and the CLI session stay on your device. [Binance CLI setup](https://web3.binance.com/en/dev-docs/products/agentic-wallet/install)
+3. Review the preview and check for `requireConfirmation: true` before running `baw contract-call execute --requestId "$REQUEST_ID" --json` locally. For the video, stop at preview if Binance would sign without an in-app prompt. When Binance returns `PENDING_CONFIRMATION`, approve the request in the app. Paste the mined transaction hash into Sourcefolio and select **Verify receipt** to open the onchain basket. [Developer Mode confirmations](https://web3.binance.com/en/dev-docs/products/agentic-wallet/use-cases/developer-mode#contract-calls)
+4. Use a different eligible wallet to record the copy of a basket published by `cogenta.ai`. The contract rejects copies by the basket's author.
 
 **Try the website first.** On the production site, open `/app` in the intended wallet's browser and select **Connect wallet**. Use Ayush's own eligible wallet or coordinate with another Agent ID holder. Set `HOLDER_ADDRESS` to the wallet that will sign and confirm the connected account is on BSC. In the Desk, start a manual basket, add one or two supported positions, and review the weights and actual research links. Select **Publish under my Agent ID**, check the review box, then **Sign and publish**. The holder confirms the zero-value call and network fee in their wallet. Keep the successful BscScan hash and the **Open published basket** link. Open the basket signed out, then have a different eligible holder select **Copy under my Agent ID → Sign and copy → Open in Desk**. Keep the second receipt and check that the reopened allocation retains its attribution. [Wallet path and acceptance](integrations-and-release.md#prove-the-wallet-path-first)
 

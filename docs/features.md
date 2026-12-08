@@ -23,7 +23,7 @@ Four bStocks, one Desk, one canonical basket page and two on-chain actions. The 
 | ID | Feature | Acceptance check | Status |
 |---|---|---|---|
 | **1.1** | Open the Desk | The landing page gets a new visitor into `/app`, where the feed and allocation editor are visible. The public mainnet example link is checked in 2.2. | Verified |
-| **1.2** | Labelled sample feed and draft | A local or preview user can read sample posts, generate a clearly labelled rule-based draft, and apply it. Production must keep synthetic sources out of the live publish path under 1.6. | Verified |
+| **1.2** | Saved X posts and draft | A local or preview user can read dated public X summaries, generate an equal-weight draft with the original post IDs, and apply it. Production must keep synthetic sources out of the live publish path under 1.6. | Verified |
 | **1.3** | Manual allocation editor | Add a ticker, change a weight, remove a position, split evenly and clear. Nonempty allocations total 100%, and conversion to basis points totals 10,000. [Basket controls](../src/components/BasketRail.tsx) · [Allocation logic](../src/lib/basket.ts) | Verified |
 | **1.4** | Live X source feed | Read recent posts from manually selected handles or a starter cashtag query. Show working source links and states for empty results, stale data and a provider outage. The route exists and still needs a live preview check. | Partial |
 | **1.5** | bStocks quote chips | Show the symbol, indicative price and source freshness for the four catalog assets. Missing or stale quotes leave the basket usable. The app returned live quotes for all four. The provider simulation exercised original timestamps, base-token attribution and missing quotes. | Verified |

@@ -81,14 +81,14 @@ The official announcement asks for the project name, website, contract addresses
 
 ### Preview rehearsal
 
-Set `DEMO_MODE=1` on the sample preview. Run the first command against that preview and the second against the configured hosted site once the X and Claude credentials are set.
+Set `DEMO_MODE=1` for the recording. Run the first command against that preview and the second against the configured hosted site once the X and Claude credentials are set.
 
 ```sh
 node scripts/check-desk-draft.mjs "$PREVIEW_ORIGIN"
 node scripts/check-desk-draft.mjs "$HOSTED_ORIGIN" --live
 ```
 
-The first command exercises the labelled sample feed and rule-based draft. The second performs one draft request with available real X posts and verifies that every reason points to a selected source and that the weights total 100%. The live command uses the hosted project's provider allowance. Save the JSON output with the preview URL. For the live demo, show the Desk draft, exact signed-out basket and sources, then the second holder’s copy and reopen.
+The first command exercises the saved X posts and equal-weight draft. The second performs one draft request with available real X posts and verifies that every reason points to a selected source and that the weights total 100%. The live command uses the hosted project's provider allowance. Save the JSON output with the preview URL. For the live demo, show the Desk draft, exact signed-out basket and sources, then the second holder’s copy and reopen.
 
 ### Outreach drafts
 
