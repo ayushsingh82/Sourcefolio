@@ -7,6 +7,7 @@ export const chain = bsc;
 export const writesPaused = process.env.NEXT_PUBLIC_WRITES_PAUSED === "1";
 export const rpcUrl = process.env.NEXT_PUBLIC_BSC_RPC_URL;
 const localRpc = /^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(rpcUrl ?? "");
+export const projectWalletDemo = process.env.NEXT_PUBLIC_PROJECT_WALLET_DEMO === "1" && !localRpc && !writesPaused;
 const localRegistry = process.env.NEXT_PUBLIC_LOCAL_AGENT_ID_ADDRESS;
 export const AGENT_ID_ADDRESS = localRpc && localRegistry && isAddress(localRegistry)
   ? getAddress(localRegistry)
