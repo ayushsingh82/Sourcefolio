@@ -6,6 +6,8 @@ import { isHash, type Hex } from "viem";
 import { usePublicClient } from "wagmi";
 import { basketPath, chain } from "@/lib/chain";
 import { BSC_MAINNET_BASKETS_ADDRESS, PROJECT_AGENT_WALLET } from "@/lib/constant";
+import { useMounted } from "@/lib/useMounted";
+import { walletLoopbackHosts } from "@/lib/projectWalletCall";
 import { projectWalletBasketId } from "@/lib/projectWalletReceipt";
 
 export function ProjectWalletAction({ action, data, reason }: {
@@ -16,8 +18,6 @@ export function ProjectWalletAction({ action, data, reason }: {
   return (
     <details open className="space-y-3 rounded-2xl bg-[#f3f5ff] p-4 text-sm ring-1 ring-[#e3e7f5]">
       <summary className="cursor-pointer font-semibold">{action === "publish" ? "Publish" : "Copy"} with {PROJECT_AGENT_WALLET.name}</summary>
-      <p>Prepare a transaction for the owner of {PROJECT_AGENT_WALLET.name} to review and sign. The basket records the signing wallet.</p>
-      <p className="break-all font-mono text-xs">{PROJECT_AGENT_WALLET.address}</p>
       {data ? <ProjectWalletPreview key={data} action={action} data={data} /> : <p>{reason}</p>}
     </details>
   );
@@ -30,7 +30,43 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
   const [status, setStatus] = useState("");
   const [id, setId] = useState<bigint>();
   const target = BSC_MAINNET_BASKETS_ADDRESS;
-  const command = `baw contract-call preview --binanceChainId ${chain.id} --from ${PROJECT_AGENT_WALLET.address} --to ${target} --value 0 --inputData ${data} --json`;
+  const mounted = useMounted();
+  const local = mounted && walletLoopbackHosts.includes(window.location.hostname);
+  const [review, setReview] = useState<{ ticket: string; description: string; warnings: string[]; parsed: Record<string, unknown>; simulation: Record<string, unknown> }>();
+  const [pending, setPending] = useState(false);
+  const [order, setOrder] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const buttonClass = "rounded-full bg-[#0000FF] px-4 py-2 font-semibold text-white disabled:opacity-50";
+
+  async function requestApproval() {
+    if (pending || order) return;
+    setPending(true);
+    setFeedback("");
+    try {
+      const response = await fetch("/api/project-wallet", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(review ? { step: "confirm", ticket: review.ticket } : { step: "preview", data }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Binance could not complete the request.");
+      if (!review) {
+        setReview(result);
+      } else {
+        setReview(undefined);
+        setOrder(result.orderId);
+        if (result.txHash && isHash(result.txHash)) setInput(result.txHash);
+        setFeedback(result.status === "PENDING_CONFIRMATION"
+          ? "Request sent. Open your Binance app and approve or reject the basket."
+          : `Binance returned ${result.status}. Check the order in your wallet.`);
+      }
+    } catch (error) {
+      setReview(undefined);
+      const message = error instanceof Error ? error.message : "The wallet request was interrupted.";
+      setFeedback(review ? `${message} Check the order in Binance before retrying.` : message);
+    } finally {
+      setPending(false);
+    }
+  }
 
   async function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,26 +89,42 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
 
   return (
     <>
-      <p>Run the preview in the Binance CLI paired to {PROJECT_AGENT_WALLET.name} with Developer Mode enabled. For an in-app approval, check that the preview shows <code>requireConfirmation: true</code> before executing. Review the {action} and fee, then approve in Binance.</p>
-      <label className="block text-xs font-semibold">
-        Binance preview command
-        <textarea readOnly value={command} rows={3} onFocus={(event) => event.currentTarget.select()}
-          className="mt-1 w-full rounded-lg border border-[#cbd1e4] bg-white p-2 font-mono text-xs" />
-      </label>
-      <form className="space-y-2" onSubmit={(event) => void verify(event)}>
-        <label className="block text-xs font-semibold">
-          Mined transaction hash
-          <input value={input} maxLength={66} spellCheck={false} disabled={checking} onChange={(event) => {
-            setInput(event.target.value);
-            setStatus("");
-            setId(undefined);
-          }} className="mt-1 w-full rounded-lg border border-[#cbd1e4] bg-white p-2 font-mono" placeholder="0x…" />
-        </label>
-        <button type="submit" disabled={!client || !isHash(input.trim()) || checking}
-          className="rounded-full bg-[#0000FF] px-4 py-2 font-semibold text-white disabled:opacity-50">
-          {checking ? "Checking receipt…" : "Verify receipt"}
-        </button>
-      </form>
+      {mounted && (local ? <>
+        <p>BSC mainnet · Transaction value 0 BNB · network fee applies.</p>
+        {review && <div className="space-y-2">
+          <p className="whitespace-pre-line break-words">{review.description}</p>
+          <p>From {PROJECT_AGENT_WALLET.name} to AgentBaskets.</p>
+          {review.warnings.map((warning, index) => <p key={index} role="alert">{warning}</p>)}
+          <details><summary>Binance transaction and simulation details</summary>
+            <pre className="whitespace-pre-wrap break-all text-xs">{JSON.stringify({ from: PROJECT_AGENT_WALLET.address, to: target, ...review.parsed, simulation: review.simulation }, null, 2)}</pre>
+          </details>
+        </div>}
+        {!order && <button type="button" disabled={pending} className={buttonClass} onClick={() => void requestApproval()}>
+          {pending ? "Contacting Binance…" : review ? "Send to Binance for approval" : "Preview in Binance"}
+        </button>}
+        <p role="status">{feedback}</p>
+        {order && <p className="break-all text-xs">Binance order {order}</p>}
+      </> : <>
+        <p>Continue on the computer running Sourcefolio at localhost:3000 and paired to {PROJECT_AGENT_WALLET.name}.</p>
+        <a className="font-semibold underline" href={`http://localhost:3000/wallet-review#${data}`} rel="noreferrer" target="_blank">Open basket in local wallet review</a>
+      </>)}
+      <details open={order ? true : undefined}>
+        <summary className="cursor-pointer">Check a mined receipt</summary>
+        <form className="space-y-2" onSubmit={(event) => void verify(event)}>
+          <label className="block text-xs font-semibold">
+            Mined transaction hash
+            <input value={input} maxLength={66} spellCheck={false} disabled={checking} onChange={(event) => {
+              setInput(event.target.value);
+              setStatus("");
+              setId(undefined);
+            }} className="mt-1 w-full rounded-lg border border-[#cbd1e4] bg-white p-2 font-mono" placeholder="0x…" />
+          </label>
+          <button type="submit" disabled={!client || !isHash(input.trim()) || checking}
+            className="rounded-full bg-[#0000FF] px-4 py-2 font-semibold text-white disabled:opacity-50">
+            {checking ? "Checking receipt…" : "Verify receipt"}
+          </button>
+        </form>
+      </details>
       <div role="status">
         {status}
         {id !== undefined && (
