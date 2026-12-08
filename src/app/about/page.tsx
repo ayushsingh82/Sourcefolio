@@ -18,7 +18,7 @@ export default function About() {
         </section>
         <section id="project-wallet" className="space-y-2">
           <h2 className="text-lg font-semibold">Project Agentic Wallet</h2>
-          <p>View the account and transaction history for our project wallet on BNB Smart Chain. Publishing or copying uses the Agent ID held by your own connected wallet.</p>
+          <p>View the account and transaction history for our project wallet on BNB Smart Chain. Publish or copy with a connected Agent ID wallet, or prepare a transaction for the project wallet owner to sign.</p>
           <dl className="space-y-3 text-sm">
             <div>
               <dt className="font-semibold">Project Agent ID</dt>

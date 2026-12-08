@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { encodeFunctionData, isAddressEqual, parseEventLogs, type Address } from "viem";
 import { useConnection, useReadContract } from "wagmi";
-import { basketsAbi, chain, projectWalletDemo } from "@/lib/chain";
-import { BSC_MAINNET_BASKETS_ADDRESS, PROJECT_AGENT_WALLET } from "@/lib/constant";
+import { basketsAbi, chain, canUseProjectWallet } from "@/lib/chain";
+import { PROJECT_AGENT_WALLET } from "@/lib/constant";
 import { AgentIdGate } from "@/components/AgentIdGate";
 import { WalletAction } from "@/components/WalletAction";
 import { ProjectWalletAction } from "@/components/ProjectWalletAction";
@@ -14,8 +14,8 @@ export function CopyBasket({ target, id, author }: { target: Address; id: string
   const basketId = BigInt(id);
   const data = encodeFunctionData({ abi: basketsAbi, functionName: "copy", args: [basketId] });
   const own = Boolean(account && isAddressEqual(account, author));
-  const demoEnabled = projectWalletDemo && isAddressEqual(target, BSC_MAINNET_BASKETS_ADDRESS);
-  const demoOwn = isAddressEqual(author, PROJECT_AGENT_WALLET.address);
+  const projectWalletEnabled = canUseProjectWallet(target);
+  const projectWalletOwn = isAddressEqual(author, PROJECT_AGENT_WALLET.address);
   const copied = useReadContract({
     address: target,
     abi: basketsAbi,
@@ -24,24 +24,24 @@ export function CopyBasket({ target, id, author }: { target: Address; id: string
     chainId: chain.id,
     query: { enabled: Boolean(account && !own && chainId === chain.id), retry: 1 },
   });
-  const demoCopied = useReadContract({
+  const projectWalletCopied = useReadContract({
     address: target,
     abi: basketsAbi,
     functionName: "hasCopied",
     args: [basketId, PROJECT_AGENT_WALLET.address],
     chainId: chain.id,
-    query: { enabled: demoEnabled && !demoOwn, retry: 1 },
+    query: { enabled: projectWalletEnabled && !projectWalletOwn, retry: 1 },
   });
   const open = <Link href={`/app?from=${target.toLowerCase()}:${id}`} className="inline-block rounded-full bg-[#0000FF] px-5 py-3 text-sm font-semibold text-white">Open in Desk</Link>;
   if (account && chainId === chain.id && (own || copied.data)) return open;
-  const demo = demoEnabled ? (
-    demoOwn || demoCopied.data
+  const projectWallet = projectWalletEnabled ? (
+    projectWalletOwn || projectWalletCopied.data
       ? <div className="space-y-2"><p className="text-sm">{PROJECT_AGENT_WALLET.name} already has this basket.</p>{open}</div>
       : <ProjectWalletAction action="copy" data={data} />
   ) : undefined;
 
   return (
-    <AgentIdGate action="copy this basket" demo={demo}>
+    <AgentIdGate action="copy this basket" projectWallet={projectWallet}>
       {account && copied.isError ? (
         <button type="button" className="underline" onClick={() => void copied.refetch()}>Retry checking your copy</button>
       ) : account && !copied.isPending ? (

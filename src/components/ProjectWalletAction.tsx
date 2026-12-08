@@ -15,8 +15,8 @@ export function ProjectWalletAction({ action, data, reason }: {
 }) {
   return (
     <details open className="space-y-3 rounded-2xl bg-[#f3f5ff] p-4 text-sm ring-1 ring-[#e3e7f5]">
-      <summary className="cursor-pointer font-semibold">Use {PROJECT_AGENT_WALLET.name} for the demo</summary>
-      <p>Your connected wallet stays connected. Onchain attribution goes to {PROJECT_AGENT_WALLET.name} after its owner approves the transaction.</p>
+      <summary className="cursor-pointer font-semibold">{action === "publish" ? "Publish" : "Copy"} with {PROJECT_AGENT_WALLET.name}</summary>
+      <p>Prepare a transaction for the owner of {PROJECT_AGENT_WALLET.name} to review and sign. The basket records the signing wallet.</p>
       <p className="break-all font-mono text-xs">{PROJECT_AGENT_WALLET.address}</p>
       {data ? <ProjectWalletPreview key={data} action={action} data={data} /> : <p>{reason}</p>}
     </details>
@@ -43,7 +43,7 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
       const [tx, receipt] = await Promise.all([client.getTransaction({ hash }), client.getTransactionReceipt({ hash })]);
       const basketId = projectWalletBasketId(data, tx, receipt);
       setId(basketId);
-      if (basketId === undefined) setStatus("This transaction does not match the demo action.");
+      if (basketId === undefined) setStatus("This transaction does not match this wallet action.");
     } catch {
       setStatus("The receipt is unavailable. Wait for the transaction to confirm and try again.");
     } finally {
@@ -53,7 +53,7 @@ function ProjectWalletPreview({ action, data }: { action: "publish" | "copy"; da
 
   return (
     <>
-      <p>Run the preview in your paired Binance CLI with Developer Mode enabled. For an in-app approval, check that the preview shows <code>requireConfirmation: true</code> before executing. Review the {action} and fee, then approve in Binance.</p>
+      <p>Run the preview in the Binance CLI paired to {PROJECT_AGENT_WALLET.name} with Developer Mode enabled. For an in-app approval, check that the preview shows <code>requireConfirmation: true</code> before executing. Review the {action} and fee, then approve in Binance.</p>
       <label className="block text-xs font-semibold">
         Binance preview command
         <textarea readOnly value={command} rows={3} onFocus={(event) => event.currentTarget.select()}

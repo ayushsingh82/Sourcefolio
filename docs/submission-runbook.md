@@ -81,7 +81,7 @@ Ayush sets up the project's X Developer app with Recent Search access. Put `X_BE
 
 ### Two-minute judge walkthrough
 
-For a local production recording, set `NEXT_PUBLIC_PROJECT_WALLET_DEMO=1` before running `pnpm build`, then run `pnpm start`. The project compiles Tailwind utilities through its configured Turbopack loader. At desktop width, confirm the stock cards sit above a two-column feed and basket.
+For a local production recording, run `pnpm build`, then `pnpm start`. The project compiles Tailwind utilities through its configured Turbopack loader. At desktop width, confirm the stock cards sit above a two-column feed and basket.
 
 | Time | On screen | What to say |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ For a local production recording, set `NEXT_PUBLIC_PROJECT_WALLET_DEMO=1` before
 
 ### Record locally with the project wallet
 
-1. Set `NEXT_PUBLIC_PROJECT_WALLET_DEMO=1` in `.env.local` and restart the local app. Leave it unset for the hosted product. Connect your browser wallet if desired. If it lacks an Agent ID, the **Use cogenta.ai for the demo** panel opens in the Desk and on eligible basket pages.
+1. On localhost or the hosted dashboard, open **Publish with cogenta.ai**. The panel prepares the same unsigned BSC mainnet call in either environment.
 2. Apply the sourced draft above or build a basket by hand, then review it. With the official `baw` CLI paired to `cogenta.ai` on your device and Developer Mode enabled in Binance, run the preview command from the panel. The browser displays unsigned calldata. Wallet pairing and the CLI session stay on your device. [Binance CLI setup](https://web3.binance.com/en/dev-docs/products/agentic-wallet/install)
 3. Review the preview and check for `requireConfirmation: true` before running `baw contract-call execute --requestId "$REQUEST_ID" --json` locally. For the video, stop at preview if Binance would sign without an in-app prompt. When Binance returns `PENDING_CONFIRMATION`, approve the request in the app. Paste the mined transaction hash into Sourcefolio and select **Verify receipt** to open the onchain basket. [Developer Mode confirmations](https://web3.binance.com/en/dev-docs/products/agentic-wallet/use-cases/developer-mode#contract-calls)
 4. Use a different eligible wallet to record the copy of a basket published by `cogenta.ai`. The contract rejects copies by the basket's author.

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { isAddressEqual, parseEventLogs } from "viem";
 import { useConnection } from "wagmi";
-import { BASKETS_ADDRESS, basketPath, basketsAbi, projectWalletDemo } from "@/lib/chain";
-import { BSC_MAINNET_BASKETS_ADDRESS } from "@/lib/constant";
+import { BASKETS_ADDRESS, basketPath, basketsAbi, canUseProjectWallet } from "@/lib/chain";
 import { buildPublish, type BasketDraft } from "@/lib/publish";
 import { sourceLink } from "@/lib/evidence";
 import { WalletAction } from "@/components/WalletAction";
@@ -16,12 +15,12 @@ export function PublishButton({ draft }: { draft: BasketDraft }) {
   const target = BASKETS_ADDRESS;
   if (!target) return <p className="rounded-2xl bg-[#f3f5ff] p-4 text-sm">Publishing opens when the basket contract is configured.</p>;
   const built = buildPublish(draft);
-  const demo = projectWalletDemo && isAddressEqual(target, BSC_MAINNET_BASKETS_ADDRESS) ? (
+  const projectWallet = canUseProjectWallet(target) ? (
     <ProjectWalletAction action="publish" data={built.ok ? built.data : undefined} reason={built.ok ? undefined : built.reason} />
   ) : undefined;
 
   return (
-    <AgentIdGate action="publish baskets" demo={demo}>
+    <AgentIdGate action="publish baskets" projectWallet={projectWallet}>
       {account && (
         <WalletAction
           key={`${account}:${target}`}

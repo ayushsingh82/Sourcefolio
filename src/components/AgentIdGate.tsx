@@ -8,15 +8,15 @@ import { ConnectButton } from "@/components/ConnectButton";
  * Wraps actions that need an Agent ID (publish, copy). Browsing and drafting
  * stay open to everyone; only the wrapped children are gated.
  */
-export function AgentIdGate({ children, action = "publish or copy baskets", demo }: {
+export function AgentIdGate({ children, action = "publish or copy baskets", projectWallet }: {
   children: React.ReactNode;
   action?: string;
-  demo?: React.ReactNode;
+  projectWallet?: React.ReactNode;
 }) {
   const state = useAgentId();
   const mounted = useMounted();
 
-  if (mounted && state.status === "holder") return <>{children}</>;
+  if (mounted && state.status === "holder") return <>{children}{projectWallet}</>;
 
   const box = "rounded-2xl bg-[#f3f5ff] p-4 text-sm text-[#3d3d45] ring-1 ring-[#e3e7f5]";
   if (!mounted || state.status === "checking") {
@@ -34,7 +34,7 @@ export function AgentIdGate({ children, action = "publish or copy baskets", demo
           </p>
           <ConnectButton />
         </div>
-        {demo}
+        {projectWallet}
       </div>
     );
   }
@@ -48,14 +48,14 @@ export function AgentIdGate({ children, action = "publish or copy baskets", demo
             Try again
           </button>
         </div>
-        {demo}
+        {projectWallet}
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {demo ?? (
+      {projectWallet ?? (
         <div className={`${box} flex flex-col gap-2`}>
           <p className="font-semibold">You need an Agent ID to {action}.</p>
           <p className="text-[#6b6b73]">

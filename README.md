@@ -157,6 +157,8 @@ node contracts/script/local-fixture.mjs --seed
 
 Copy the printed variables into `.env.local` and restart `pnpm dev`. The fixture deploys the real contract against a mock Agent ID registry. The first two Anvil accounts are holders, and later accounts let you test the ineligible state. `--seed` publishes and copies a sample basket so `/explore` has content. See [Test the app with Anvil](contracts/README.md#test-the-app-with-anvil).
 
+The **Publish with cogenta.ai** option prepares an unsigned BSC mainnet call on both local and hosted builds. The project wallet owner reviews and signs through their paired Binance CLI.
+
 ## Environment variables
 
 Copy [`.env.example`](.env.example) for provider configuration. The optional deployment and rehearsal overrides are listed below.
@@ -172,7 +174,6 @@ Copy [`.env.example`](.env.example) for provider configuration. The optional dep
 | `X_BEARER_TOKEN` | Server | X API token with `tweets/search/recent` access. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Server | Claude credentials and model for drafting. |
 | `DEMO_MODE` | Server | Set to `1` to default to saved X posts outside Vercel. Loopback hosts open Saved X posts automatically. |
-| `NEXT_PUBLIC_PROJECT_WALLET_DEMO` | Public | Set to `1` for the local cogenta.ai wallet rehearsal. |
 | `NEXT_PUBLIC_LOCAL_AGENT_ID_ADDRESS` | Public | Agent ID registry for a loopback Anvil RPC. |
 
 Never commit `.env.local` or paste secrets in issues or chat.

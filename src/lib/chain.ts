@@ -1,4 +1,4 @@
-import { getAddress, isAddress, parseAbi, type Address } from "viem";
+import { getAddress, isAddress, isAddressEqual, parseAbi, type Address } from "viem";
 import { bsc } from "viem/chains";
 import { BSC_CATALOG, BSC_EXPLORER_ORIGIN, BSC_MAINNET_BASKETS_ADDRESS } from "@/lib/constant";
 
@@ -7,7 +7,9 @@ export const chain = bsc;
 export const writesPaused = process.env.NEXT_PUBLIC_WRITES_PAUSED === "1";
 export const rpcUrl = process.env.NEXT_PUBLIC_BSC_RPC_URL;
 const localRpc = /^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(rpcUrl ?? "");
-export const projectWalletDemo = process.env.NEXT_PUBLIC_PROJECT_WALLET_DEMO === "1" && !localRpc && !writesPaused;
+export function canUseProjectWallet(target: Address): boolean {
+  return !localRpc && !writesPaused && isAddressEqual(target, BSC_MAINNET_BASKETS_ADDRESS);
+}
 const localRegistry = process.env.NEXT_PUBLIC_LOCAL_AGENT_ID_ADDRESS;
 export const AGENT_ID_ADDRESS = localRpc && localRegistry && isAddress(localRegistry)
   ? getAddress(localRegistry)
