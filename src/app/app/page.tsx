@@ -13,5 +13,5 @@ async function DeskWithCopy({ searchParams }: { searchParams: Query }) {
   const parts = typeof from === "string" ? from.split(":") : [];
   const address = parts.length === 2 ? configuredBasket(parts[0]) : undefined;
   const id = address ? parseBasketId(parts[1]) : null;
-  return <Desk from={address && id !== null ? { address, id: id.toString() } : null} />;
+  return <Desk defaultMode={process.env.DEMO_MODE === "1" && !process.env.VERCEL ? "saved" : "cashtags"} from={address && id !== null ? { address, id: id.toString() } : null} />;
 }

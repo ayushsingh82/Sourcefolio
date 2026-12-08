@@ -1,3 +1,4 @@
+import { savedPosts } from "@/lib/savedPosts";
 import Link from "next/link";
 import { StockLogo } from "@/components/StockLogo";
 import { Words } from "@/components/landing/Words";
@@ -32,9 +33,9 @@ function Tile({ children }: { children: React.ReactNode }) {
 const Label = ({ children }: { children: React.ReactNode }) => (
   <p className="text-xs font-semibold uppercase tracking-wider text-[#8e8d88]">{children}</p>
 );
-const Chip = ({ t, up = true }: { t: string; up?: boolean }) => (
+const Chip = ({ t }: { t: string }) => (
   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef1ff] px-2.5 py-1 text-xs font-semibold text-[#0000FF]">
-    <StockLogo ticker={t} />${t}<span className={up ? "text-emerald-600" : "text-rose-500"}>{up ? "▲" : "▼"}</span>
+    <StockLogo ticker={t} />${t}
   </span>
 );
 
@@ -42,9 +43,9 @@ function TileRow() {
   return (
     <>
       <Tile>
-        <Label>From your feed · 4m</Label>
-        <p className="text-[15px] leading-snug">Rotation into <b className="text-[#0000FF]">$NVDA</b> and <b className="text-[#0000FF]">$TSLA</b> continues.</p>
-        <div className="flex gap-2"><Chip t="NVDA" /><Chip t="TSLA" up={false} /></div>
+        <Label>@{savedPosts[0].author.handle} · {savedPosts[0].timestamp.slice(0, 10)}</Label>
+        <p className="text-[15px] leading-snug">{savedPosts[0].text}</p>
+        <div className="flex gap-2">{savedPosts[0].tickers.map((ticker) => <Chip key={ticker} t={ticker} />)}</div>
       </Tile>
       <Tile>
         <Label>Agent draft</Label>
@@ -64,7 +65,7 @@ function TileRow() {
       <Tile>
         <Label>Copy basket</Label>
         <p className="text-[15px] leading-snug">Other Agent ID holders can copy it in one transaction.</p>
-        <span className="self-start rounded-full bg-[#eef1ff] px-3 py-1.5 text-xs font-semibold text-[#0000FF]">Copied by N agents</span>
+        <span className="self-start rounded-full bg-[#eef1ff] px-3 py-1.5 text-xs font-semibold text-[#0000FF]">Copy attribution</span>
       </Tile>
       <Tile>
         <Label>Share it</Label>

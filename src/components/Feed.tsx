@@ -21,11 +21,11 @@ function Text({ text }: { text: string }) {
   );
 }
 
-function PostCard({ post, quotes, sample, onAdd, selected, onSelect }: {
+function PostCard({ post, quotes, saved, onAdd, selected, onSelect }: {
   post: Post;
   quotes: Record<string, Quote>;
-  sample: boolean;
-  onAdd: (ticker: string) => void;
+  saved: boolean;
+  onAdd: (ticker: string, post: Post) => void;
   selected: boolean;
   onSelect: (id: string) => void;
 }) {
@@ -43,22 +43,18 @@ function PostCard({ post, quotes, sample, onAdd, selected, onSelect }: {
         <span className="min-w-0 flex-1 truncate">
           <b className="font-semibold">{post.author.name}</b>{" "}
           <span className="text-[#8e8d88]" suppressHydrationWarning>
-            @{post.author.handle} · {ago(post.timestamp)}
+            @{post.author.handle} · {saved ? post.timestamp.slice(0, 10) : ago(post.timestamp)}
           </span>
         </span>
-        {sample ? (
-          <span className="rounded-full bg-[#f2f2f0] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#8e8d88]">sample</span>
-        ) : (
-          <a href={post.url} target="_blank" rel="noreferrer" className="text-xs text-[#8e8d88] hover:text-[#17171a]">
-            View on X ↗
-          </a>
-        )}
+        <a href={post.url} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-medium text-[#0000FF] hover:underline">
+          View on X ↗
+        </a>
       </header>
       <Text text={post.text} />
       {post.tickers.length ? (
         <div className="flex flex-wrap gap-1.5">
           {post.tickers.map((t) => (
-            <TickerChip key={t} ticker={t} quote={quotes[t]} onAdd={onAdd} />
+            <TickerChip key={t} ticker={t} quote={quotes[t]} onAdd={(ticker) => onAdd(ticker, post)} />
           ))}
         </div>
       ) : null}
@@ -93,22 +89,22 @@ export function FeedSkeleton() {
 export function Feed({
   posts,
   quotes,
-  sample,
+  saved,
   onAdd,
   excluded,
   onSelect,
 }: {
   posts: Post[];
   quotes: Record<string, Quote>;
-  sample: boolean;
-  onAdd: (ticker: string) => void;
+  saved: boolean;
+  onAdd: (ticker: string, post: Post) => void;
   excluded: string[];
   onSelect: (id: string) => void;
 }) {
   return (
     <div className="flex flex-col">
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} quotes={quotes} sample={sample} onAdd={onAdd} selected={!excluded.includes(p.id)} onSelect={onSelect} />
+        <PostCard key={p.id} post={p} quotes={quotes} saved={saved} onAdd={onAdd} selected={!excluded.includes(p.id)} onSelect={onSelect} />
       ))}
     </div>
   );

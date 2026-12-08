@@ -15,7 +15,7 @@ if ((origin.protocol !== "https:" && !(loopback && origin.protocol === "http:"))
 }
 
 const live = values.live === true;
-const source = live ? "agent" : "sample";
+const source = live ? "agent" : "equal_weight";
 const allowed = new Set(BSC_CATALOG.stocks.map(({ ticker }) => ticker));
 
 async function json(path, options) {
@@ -29,17 +29,18 @@ async function json(path, options) {
 }
 
 const started = performance.now();
-const feed = await json("/api/desk?mode=cashtags" + (live ? "" : "&demo=1"));
-if (feed?.sample !== !live || (live && feed?.status !== "ok") || !Array.isArray(feed?.posts)) {
-  throw new Error(live ? "The Desk did not return a live X feed." : "The Desk did not return an explicitly labelled sample feed.");
+const mode = live ? "cashtags" : "saved";
+const feed = await json("/api/desk?mode=" + mode);
+if (feed?.status !== "ok" || !Array.isArray(feed?.posts)) {
+  throw new Error(live ? "The Desk did not return a live X feed." : "The Desk did not return the saved X feed.");
 }
 
 const sources = new Map(feed.posts
   .filter((post) => typeof post?.id === "string" && Array.isArray(post?.tickers)
     && post.tickers.some((ticker) => allowed.has(ticker))
-    && (live
-      ? /^x:[1-9][0-9]{0,19}$/.test(post.id) && post.url === "https://x.com/i/web/status/" + post.id.slice(2)
-      : /^sample:[1-9][0-9]?$/.test(post.id)))
+    && /^x:[1-9][0-9]{0,19}$/.test(post.id)
+    && post.url === (live ? "https://x.com/i/web/status/" : "https://x.com/" + post.author.handle + "/status/") + post.id.slice(2)
+    && Number.isFinite(Date.parse(post.timestamp)))
   .slice(0, 20)
   .map((post) => [post.id, post]));
 if (sources.size === 0) throw new Error("The feed did not return any usable bStocks posts. No draft was requested.");
@@ -48,7 +49,7 @@ const draftStarted = performance.now();
 const { draft } = await json("/api/draft-basket", {
   method: "POST",
   headers: { "content-type": "application/json" },
-  body: JSON.stringify({ mode: "cashtags", handles: [], postIds: [...sources.keys()], sample: !live }),
+  body: JSON.stringify({ mode, handles: [], postIds: [...sources.keys()] }),
 });
 
 if (draft?.source !== source || !Array.isArray(draft.items) || !Array.isArray(draft.reasons)
@@ -74,7 +75,7 @@ for (const item of draft.items) {
 if (weight !== 100) throw new Error("The draft weights do not total 100%.");
 
 console.log(JSON.stringify({
-  mode: live ? "live" : "sample",
+  mode,
   selectedPosts: sources.size,
   positions: draft.items.length,
   totalWeightPct: weight,

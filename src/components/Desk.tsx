@@ -17,7 +17,6 @@ import type { Quote } from "@/lib/prices";
 import type { FeedStatus, Mode, Post } from "@/lib/social";
 import { AppFooter } from "@/components/AppFooter";
 import { AppNav } from "@/components/AppNav";
-import { AgentIdGate } from "@/components/AgentIdGate";
 import { BasketRail } from "@/components/BasketRail";
 import { DraftButton } from "@/components/DraftButton";
 import { DraftPanel } from "@/components/DraftPanel";
@@ -27,22 +26,28 @@ import { RiskNotice } from "@/components/RiskNotice";
 import { StockLogo } from "@/components/StockLogo";
 import { SourcePicker } from "@/components/SourcePicker";
 
-type DeskData = { posts: Post[]; quotes: Record<string, Quote>; sample: boolean; status: FeedStatus; message?: string };
+type DeskData = { posts: Post[]; quotes: Record<string, Quote>; status: FeedStatus; message?: string };
 type CopySource = { address: string; id: string } | null;
 
 const HANDLES_KEY = "sourcefolio:x-handles";
-const MODE_KEY = "sourcefolio:feed-mode";
+const MODE_KEY = "sourcefolio:feed-mode:v2";
 const field = "w-full rounded-xl bg-[#fdfdfc] px-3 py-2 text-sm ring-1 ring-[#e3e7f5] focus:outline-[#0000FF]";
 
-export function Desk({ from }: { from: CopySource }) {
+type DeskProps = { from: CopySource; defaultMode: Mode };
+
+export function Desk({ from, defaultMode }: DeskProps) {
   const mounted = useMounted();
-  return mounted ? <DeskBody from={from} /> : <main className="p-5">Opening your dashboard…</main>;
+  return mounted ? <DeskBody from={from} defaultMode={defaultMode} /> : <main className="p-5">Opening your dashboard…</main>;
 }
 
-function DeskBody({ from }: { from: CopySource }) {
+function DeskBody({ from, defaultMode }: DeskProps) {
   const router = useRouter();
+  const localDemo = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
   const [mode, setMode] = useState<Mode>(() =>
-    readLocal(() => localStorage.getItem(MODE_KEY) === "cashtags" ? "cashtags" : "following", "following"),
+    localDemo ? "saved" : readLocal(() => {
+      const previous = localStorage.getItem(MODE_KEY);
+      return previous === "cashtags" || previous === "following" || previous === "saved" ? previous : defaultMode;
+    }, defaultMode),
   );
   const [handles, setHandles] = useState<string[]>(() => readLocal(() => {
     const value: unknown = JSON.parse(localStorage.getItem(HANDLES_KEY) ?? "[]");
@@ -55,13 +60,14 @@ function DeskBody({ from }: { from: CopySource }) {
 
   useEffect(() => {
     writeLocal(HANDLES_KEY, JSON.stringify(handles));
-    writeLocal(MODE_KEY, mode);
-  }, [handles, mode]);
+    if (!localDemo) writeLocal(MODE_KEY, mode);
+  }, [handles, mode, localDemo]);
   useEffect(() => writeLocalDraft(basket), [basket]);
 
   const desk = useQuery({
     queryKey: ["desk", mode, handles],
-    staleTime: 120_000,
+    staleTime: 60_000,
+    refetchInterval: (query) => query.state.data?.status === "error" ? false : 60_000,
     queryFn: async (): Promise<DeskData> => {
       const params = new URLSearchParams({ mode, handles: handles.join(",") });
       const response = await fetch(`/api/desk?${params}`);
@@ -69,6 +75,7 @@ function DeskBody({ from }: { from: CopySource }) {
       return response.json();
     },
   });
+  const feedUnavailable = desk.isError || desk.data?.status === "error" || desk.data?.status === "not_configured";
 
   const incoming = useQuery({
     queryKey: ["copy-basket", from?.address, from?.id],
@@ -111,7 +118,18 @@ function DeskBody({ from }: { from: CopySource }) {
   }
 
   const quotes = desk.data?.quotes ?? {};
-  const add = (ticker: string) => setBasket((previous) => ({ ...previous, items: addItem(previous.items, ticker) }));
+  function add(ticker: string, post?: Post) {
+    setBasket((previous) => {
+      const evidence = { ...previous.evidence };
+      if (post && !evidence[ticker]?.sourcePostId) {
+        evidence[ticker] = {
+          reason: evidence[ticker]?.reason || (mode === "saved" ? post.text : ""),
+          sourcePostId: post.id.slice(2),
+        };
+      }
+      return { ...previous, items: addItem(previous.items, ticker), evidence };
+    });
+  }
   const hasDraft = Boolean(basket.items.length || basket.title || basket.note || draft);
 
   return (
@@ -126,9 +144,9 @@ function DeskBody({ from }: { from: CopySource }) {
           </div>
           <dl className="flex flex-wrap gap-2 text-xs font-semibold">
             {[
-              ["Posts", desk.data ? `${desk.data.posts.length - excludedPosts.length} selected` : "…"],
+              ["Posts", desk.data ? `${desk.data.posts.filter((post) => post.tickers.length && !excludedPosts.includes(post.id)).length} selected` : "…"],
               ["Basket", `${basket.items.length} of ${BSTOCKS.length} stocks`],
-              ["Feed", !desk.data ? "…" : desk.data.sample ? "Sample" : desk.data.status === "ok" ? "Live" : desk.data.status === "error" ? "Unavailable" : "Not connected"],
+              ["Feed", !desk.data ? "…" : mode === "saved" ? "Saved" : desk.data.status === "ok" ? "Live" : desk.data.status === "error" ? "Unavailable" : "Not connected"],
             ].map(([term, value]) => (
               <div key={term} className="flex gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-[#e3e7f5]">
                 <dt className="text-[#8e8d88]">{term}</dt><dd>{value}</dd>
@@ -136,7 +154,8 @@ function DeskBody({ from }: { from: CopySource }) {
             ))}
           </dl>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Add a stock">
+        <p className="mt-5 text-xs text-[#6b6b73]">Indicative bStock prices on BNB Chain · GeckoTerminal · 24h change</p>
+        <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Add a stock">
           {BSTOCKS.map((stock) => {
             const quote = quotes[stock.ticker];
             const change = quote?.change24hPct;
@@ -168,20 +187,20 @@ function DeskBody({ from }: { from: CopySource }) {
       <main className="mx-auto grid w-full max-w-[1200px] flex-1 items-start gap-4 p-4 lg:px-6 xl:grid-cols-[minmax(0,1fr)_390px]">
         <section className="min-w-0 rounded-[28px] bg-white p-4 ring-1 ring-[#e3e7f5] sm:p-6">
           <h2 className="text-2xl font-semibold tracking-tight">Feed</h2>
-          <p className="mt-1 text-sm text-[#6b6b73]">Choose the posts your agent should read.</p>
+          <p className="mt-1 text-sm text-[#6b6b73]">Select the sources for your basket.</p>
           <div className="mt-4"><SourcePicker mode={mode} handles={handles} onMode={(next) => { setMode(next); setExcludedPosts([]); }}
             onHandles={(next) => { setHandles(next); setExcludedPosts([]); }} /></div>
-          {desk.data?.sample && <p className="mt-4 rounded-xl bg-[#f3f5ff] p-3 text-xs">Showing sample posts for preview.</p>}
           <div className="mt-2">
-            {desk.isPending ? <FeedSkeleton /> : desk.isError || desk.data?.status === "error" ? (
+            {desk.isPending ? <FeedSkeleton /> : feedUnavailable ? (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
-                <span>Couldn&apos;t load X posts. You can still edit a basket.</span>
+                <span role="status">{localDemo && mode !== "saved" ? "Saved X posts are available for the demo." : (desk.data?.message ?? "Couldn’t load the feed. You can still edit your basket.")}</span>
+                {mode !== "saved" && <button type="button" onClick={() => { setMode("saved"); setExcludedPosts([]); }} className="underline">Open saved X posts</button>}
                 <button type="button" onClick={() => void desk.refetch()} className="underline">Retry</button>
               </div>
             ) : desk.data.posts.length === 0 ? (
               <p className="py-10 text-center text-sm text-[#6b6b73]">{desk.data.message ??
                 (mode === "following" ? "No recent posts from these accounts." : "No recent posts mention a supported stock.")}</p>
-            ) : <Feed posts={desk.data.posts} quotes={quotes} sample={desk.data.sample} onAdd={add} excluded={excludedPosts}
+            ) : <Feed posts={desk.data.posts} quotes={quotes} saved={mode === "saved"} onAdd={add} excluded={excludedPosts}
               onSelect={(id) => setExcludedPosts((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id])} />}
           </div>
         </section>
@@ -212,9 +231,9 @@ function DeskBody({ from }: { from: CopySource }) {
             const evidence = Object.fromEntries(draft.reasons.map((reason) => [reason.ticker, {
               reason: reason.why, sourcePostId: reason.postId.startsWith("x:") ? reason.postId.slice(2) : "",
             }]));
-            setBasket({ ...emptyDraft, items, title: basket.title, note: draft.note, evidence, sample: draft.source === "sample" });
+            setBasket({ ...emptyDraft, items, title: basket.title, note: draft.note, evidence });
             setDraft(null);
-          }} /> : <DraftButton posts={desk.data?.posts.filter((post) => !excludedPosts.includes(post.id)) ?? []} mode={mode} handles={handles} sample={Boolean(desk.data?.sample)} onDraft={setDraft} />}
+          }} /> : <DraftButton posts={desk.data?.posts.filter((post) => !excludedPosts.includes(post.id)) ?? []} mode={mode} handles={handles} localDemo={localDemo} onDraft={setDraft} />}
           {basket.sample && (
             <div className="space-y-2 rounded-xl bg-[#f3f5ff] p-3 text-sm">
               <p>This sample draft is for preview.</p>
@@ -236,7 +255,7 @@ function DeskBody({ from }: { from: CopySource }) {
               </label>
             </>
           )}
-          <AgentIdGate action="publish baskets"><PublishButton draft={basket} /></AgentIdGate>
+          <PublishButton draft={basket} />
         </aside>
       </main>
       <RiskNotice className="mx-auto w-full max-w-[1200px] px-5 pb-6" />

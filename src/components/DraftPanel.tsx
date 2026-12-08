@@ -25,12 +25,7 @@ export function DraftPanel({
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-[#f7f8ff] p-4 ring-1 ring-[#e3e7f5]">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{draft.source === "agent" ? "Your agent's draft" : "Sample draft"}</h3>
-        {draft.source === "sample" ? (
-          <span className="rounded-full bg-[#f2f2f0] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#8e8d88]" title="ANTHROPIC_API_KEY is not set, so this was built from mention counts, not by the agent">
-            not from the agent
-          </span>
-        ) : null}
+        <h3 className="text-sm font-semibold">{draft.source === "agent" ? "Your agent's draft" : "Equal-weight draft"}</h3>
       </div>
       {draft.note ? <p className="text-sm text-[#3d3d45]">{draft.note}</p> : null}
       <ul className="flex flex-col gap-2.5">
@@ -45,13 +40,9 @@ export function DraftPanel({
               {r ? (
                 <p className="text-xs leading-relaxed text-[#6b6b73]">
                   {r.why}{" "}
-                  {r.postUrl === "https://x.com" ? (
-                    <span className="text-[#8e8d88]">(@{r.handle})</span>
-                  ) : (
-                    <a href={r.postUrl} target="_blank" rel="noreferrer" className="font-medium text-[#0000FF] underline-offset-2 hover:underline">
-                      @{r.handle} ↗
-                    </a>
-                  )}
+                  <a href={r.postUrl} target="_blank" rel="noreferrer" className="font-medium text-[#0000FF] underline-offset-2 hover:underline">
+                    @{r.handle} ↗
+                  </a>
                 </p>
               ) : null}
             </li>

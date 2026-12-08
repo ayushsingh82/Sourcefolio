@@ -1,13 +1,12 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { DraftError, draftWithAgent, sampleDraft } from "@/lib/draft";
+import { DraftError, draftWithAgent, equalWeightDraft } from "@/lib/draft";
 import { deskFeed } from "@/lib/social";
 
 const requestSchema = z.object({
-  mode: z.enum(["following", "cashtags"]),
+  mode: z.enum(["following", "cashtags", "saved"]),
   handles: z.array(z.string().max(16)).max(10),
-  postIds: z.array(z.string().regex(/^(?:x:[1-9][0-9]{0,19}|sample:[1-9][0-9]?)$/)).min(1).max(20),
-  sample: z.boolean().optional(),
+  postIds: z.array(z.string().regex(/^x:[1-9][0-9]{0,19}$/)).min(1).max(20),
 });
 
 // Per-instance limits supplement the hosted provider's project budget.
@@ -56,10 +55,10 @@ export async function POST(request: Request) {
   try { body = JSON.parse(text); } catch { body = null; }
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) return Response.json({ error: "Choose 1 to 20 posts from the feed." }, { status: 400 });
-  const { mode, handles, postIds, sample } = parsed.data;
-  const feed = await deskFeed(mode, handles, sample);
-  if (feed.status === "error" || (feed.status === "not_configured" && !feed.sample)) {
-    return Response.json({ error: "The X feed is unavailable. You can still build a basket by hand." }, { status: 503 });
+  const { mode, handles, postIds } = parsed.data;
+  const feed = await deskFeed(mode, handles);
+  if (feed.status !== "ok") {
+    return Response.json({ error: feed.message ?? "The X feed is unavailable. You can still build a basket by hand." }, { status: 503 });
   }
   const ids = new Set(postIds);
   const posts = feed.posts.filter((post) => ids.has(post.id) && post.tickers.length > 0);
@@ -67,7 +66,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Some selected posts are missing from the current feed. Refresh and try again." }, { status: 422 });
   }
 
-  if (feed.sample) return Response.json({ draft: sampleDraft(posts) });
+  if (mode === "saved") return Response.json({ draft: equalWeightDraft(posts) });
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json({ error: "Agent drafting is unavailable. You can still build a basket by hand." }, { status: 503 });
   }

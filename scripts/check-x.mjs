@@ -1,5 +1,7 @@
 import { BSC_CATALOG } from "../src/lib/constant.ts";
 
+import { xSearchError } from "../src/lib/xSearchStatus.ts";
+
 const token = process.env.X_BEARER_TOKEN?.trim();
 if (!token) throw new Error("Set X_BEARER_TOKEN in your local environment before running the check.");
 
@@ -19,13 +21,7 @@ try {
   throw new Error("The X recent search endpoint could not be reached.");
 }
 if (!response.ok) {
-  const reasons = {
-    401: "Check the bearer token in the X Developer Console.",
-    402: "Check the project's API credits.",
-    403: "Check the project's access to recent search.",
-    429: "Wait for the project's rate limit to reset.",
-  };
-  throw new Error("X recent search returned HTTP " + response.status + ". " + (reasons[response.status] ?? "Try again later."));
+  throw new Error("X recent search returned HTTP " + response.status + ". " + xSearchError(response.status));
 }
 
 const result = await response.json().catch(() => null);

@@ -1,3 +1,4 @@
+import { savedPosts } from "@/lib/savedPosts";
 import Link from "next/link";
 import { BSC_EXPLORER_ORIGIN } from "@/lib/constant";
 import { Logo } from "@/components/Logo";
@@ -93,7 +94,7 @@ export function AgentIdSection() {
 }
 
 // An illustration of a published basket, labelled as an example so it is not read as live data.
-const EXAMPLE = [["NVDA", 45], ["TSLA", 30], ["AAPL", 25]] as const;
+const EXAMPLE = savedPosts.slice(1);
 
 export function Baskets() {
   return (
@@ -107,20 +108,24 @@ export function Baskets() {
       <div className="rounded-[32px] bg-[#eef1ff] p-4 md:p-6">
         <div className="rounded-[24px] bg-white p-5 shadow-[0_20px_60px_rgba(0,10,120,0.12)] md:p-6">
           <div className="flex items-center justify-between gap-3">
-            <p className="font-display text-xl font-bold tracking-tight">AI and devices</p>
+            <p className="font-display text-xl font-bold tracking-tight">Product announcements</p>
             <span className="rounded-full bg-[#eef1ff] px-3 py-1 text-xs font-semibold text-[#0000FF]">Example</span>
           </div>
           <ul className="mt-5 space-y-4">
-            {EXAMPLE.map(([ticker, pct]) => (
-              <li key={ticker} className="flex items-center gap-3">
-                <StockLogo ticker={ticker} size={40} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex justify-between text-sm font-semibold"><span>${ticker}</span><span className="font-mono">{pct}%</span></div>
-                  <div className="mt-1.5 h-2 rounded-full bg-[#eef1ff]"><div className="h-2 rounded-full bg-[#0000FF]" style={{ width: `${pct}%` }} /></div>
-                  <p className="mt-1.5 text-xs text-[#8e8d88]">Reason and cited post</p>
-                </div>
-              </li>
-            ))}
+            {EXAMPLE.map((post, index) => {
+              const ticker = post.tickers[0];
+              const pct = index === 0 ? 34 : 33;
+              return (
+                <li key={ticker} className="flex items-center gap-3">
+                  <StockLogo ticker={ticker} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between text-sm font-semibold"><span>${ticker}</span><span className="font-mono">{pct}%</span></div>
+                    <div className="mt-1.5 h-2 rounded-full bg-[#eef1ff]"><div className="h-2 rounded-full bg-[#0000FF]" style={{ width: `${pct}%` }} /></div>
+                    <p className="mt-1.5 text-xs text-[#8e8d88]">{post.text} <a href={post.url} target="_blank" rel="noreferrer" className="text-[#0000ff] underline">View source</a></p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>
@@ -164,7 +169,7 @@ export function Safety() {
 
 const FAQ = [
   ["Do I need an Agent ID?", "To publish or copy a basket, yes. You can browse and draft without one. Claim yours in the Binance App under Wallet."],
-  ["Does the agent trade for me?", "No. The agent only drafts a basket. Every action that writes onchain or moves assets needs your confirmation in your wallet."],
+  ["Does the agent trade for me?", "Sourcefolio publishes research allocations. Publishing records weights and sources on BNB Chain. It does not buy shares or move tokens."],
   ["Which stocks can I include?", "The first catalog includes NVIDIA, Tesla, Apple and Amazon bStocks on BNB Smart Chain."],
   ["Is this financial advice?", "No. Drafts can be wrong, tokenized stocks are volatile, and you can lose money."],
 ] as const;

@@ -46,7 +46,8 @@ export function SourcePicker({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex w-fit gap-1 rounded-full bg-[#eef1ff] p-1">
+      <div className="flex w-fit flex-wrap gap-1 rounded-full bg-[#eef1ff] p-1">
+        {tab("saved", "Saved X posts")}
         {tab("following", "Accounts I follow")}
         {tab("cashtags", "All stock cashtags")}
       </div>
@@ -91,7 +92,7 @@ export function SourcePicker({
           ) : null}
         </>
       ) : (
-        <p className="text-xs text-[#6b6b73]">Recent posts on X that mention any bStock we support.</p>
+        <p className="text-xs text-[#6b6b73]">{mode === "saved" ? "Summaries of public X posts. Each links to the original. Stock tags were added by Sourcefolio." : "Recent posts on X that mention a supported stock cashtag."}</p>
       )}
     </div>
   );

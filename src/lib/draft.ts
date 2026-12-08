@@ -17,7 +17,7 @@ export type Draft = {
   items: BasketItem[];
   reasons: Reason[];
   note: string;
-  source: "agent" | "sample";
+  source: "agent" | "equal_weight";
 };
 
 const ModelOutput = z.object({
@@ -116,7 +116,7 @@ export async function draftWithAgent(posts: Post[]): Promise<Draft> {
   throw new DraftError("The agent's draft did not pass validation. Try again.");
 }
 
-export function sampleDraft(posts: Post[]): Draft {
+export function equalWeightDraft(posts: Post[]): Draft {
   const byTicker = new Map<string, Post>();
   for (const post of posts) {
     for (const ticker of post.tickers) {
@@ -129,12 +129,12 @@ export function sampleDraft(posts: Post[]): Draft {
     items: top.map(([ticker], index) => ({ ticker, pct: weights[index] })),
     reasons: top.map(([ticker, post]) => ({
       ticker,
-      why: "Mentioned in an example feed post.",
+      why: truncateBytes(post.text, REASON_MAX_BYTES),
       postId: post.id,
       postUrl: post.url,
       handle: post.author.handle,
     })),
-    note: "Sample allocation for trying the Desk.",
-    source: "sample",
+    note: "Equal weights across the companies in the selected posts.",
+    source: "equal_weight",
   };
 }
